@@ -124,7 +124,7 @@ class Category extends Model implements HasMedia
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('primary_image')
-            ->useDisk('public')
+            ->useDisk(config('filesystems.media_disk', 'public'))
             ->singleFile();
     }
 

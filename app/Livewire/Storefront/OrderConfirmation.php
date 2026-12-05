@@ -117,7 +117,7 @@ class OrderConfirmation extends Component
             'receipt' => __('naqsha.checkout.receipt'),
         ]);
 
-        $receiptPath = $this->receipt?->store('receipts', 'public');
+        $receiptPath = $this->receipt?->store('receipts', config('filesystems.media_disk', 'public'));
 
         $this->order = $workflow->submitPayment($this->order, $this->payment_reference, $receiptPath);
         $this->receipt = null;

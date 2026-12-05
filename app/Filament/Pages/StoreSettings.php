@@ -109,7 +109,7 @@ class StoreSettings extends Page implements HasForms
                                 'extensions:png,jpg,jpeg,webp',
                             ])
                             ->maxSize(2048)
-                            ->disk('public')
+                            ->disk(config('filesystems.media_disk', 'public'))
                             ->directory('payments')
                             ->visibility('public')
                             ->imagePreviewHeight('200'),

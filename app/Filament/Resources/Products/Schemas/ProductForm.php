@@ -144,7 +144,7 @@ class ProductForm
                         SpatieMediaLibraryFileUpload::make('primary_image')
                             ->label(__('naqsha.admin.products.primary_image'))
                             ->collection('primary_image')
-                            ->disk('public')
+                            ->disk(config('filesystems.media_disk', 'public'))
                             ->image()
                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                             ->rules([
@@ -159,7 +159,7 @@ class ProductForm
                         SpatieMediaLibraryFileUpload::make('gallery')
                             ->label(__('naqsha.admin.products.gallery'))
                             ->collection('gallery')
-                            ->disk('public')
+                            ->disk(config('filesystems.media_disk', 'public'))
                             ->image()
                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                             ->rules([
@@ -178,7 +178,7 @@ class ProductForm
                             ->label(__('naqsha.admin.products.frames_360'))
                             ->helperText(__('naqsha.admin.products.frames_360_help'))
                             ->collection('frames_360')
-                            ->disk('public')
+                            ->disk(config('filesystems.media_disk', 'public'))
                             ->image()
                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                             ->rules([

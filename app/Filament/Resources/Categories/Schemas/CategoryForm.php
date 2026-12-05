@@ -93,7 +93,7 @@ class CategoryForm
                         SpatieMediaLibraryFileUpload::make('primary_image')
                             ->label(__('naqsha.admin.categories.image'))
                             ->collection('primary_image')
-                            ->disk('public')
+                            ->disk(config('filesystems.media_disk', 'public'))
                             ->image()
                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                             ->rules([

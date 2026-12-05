@@ -41,14 +41,14 @@ final class ShamCash
     {
         $path = self::clean(AppSetting::get(self::QR_KEY));
 
-        return $path !== null && Storage::disk('public')->exists($path) ? $path : null;
+        return $path !== null && Storage::disk(config('filesystems.media_disk', 'public'))->exists($path) ? $path : null;
     }
 
     public static function qrUrl(): ?string
     {
         $path = self::qrPath();
 
-        return $path !== null ? Storage::disk('public')->url($path) : null;
+        return $path !== null ? Storage::disk(config('filesystems.media_disk', 'public'))->url($path) : null;
     }
 
     public static function isConfigured(): bool

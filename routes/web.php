@@ -10,6 +10,26 @@ use App\Livewire\Storefront\ProductPage;
 use App\Support\Locale;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
+
+Route::get('/media/{path}', function (string $path) {
+    $cleanPath = ltrim(str_replace('\\', '/', $path), '/');
+
+    if ($cleanPath === '' || str_contains($cleanPath, '..')) {
+        abort(404);
+    }
+
+    $disk = Storage::disk(config('filesystems.media_disk', 'public'));
+
+    if (! $disk->exists($cleanPath)) {
+        abort(404);
+    }
+
+    return response($disk->get($cleanPath), 200, [
+        'Content-Type' => $disk->mimeType($cleanPath) ?: 'application/octet-stream',
+        'Cache-Control' => 'public, max-age=31536000, immutable',
+    ]);
+})->where('path', '.*')->name('media.show');
 
 Route::get('/', Home::class)->name('storefront.home');
 Route::get('/cans/{slug}', CanPage::class)->name('storefront.can');

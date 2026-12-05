@@ -348,21 +348,23 @@ class Product extends Model implements HasMedia
 
     public function registerMediaCollections(): void
     {
+        $disk = config('filesystems.media_disk', 'public');
+
         $this->addMediaCollection('primary_image')
-            ->useDisk('public')
+            ->useDisk($disk)
             ->singleFile();
 
         $this->addMediaCollection('gallery')
-            ->useDisk('public');
+            ->useDisk($disk);
 
         // Ordered frames of a 360° spin; order_index is the media `order_column`.
         $this->addMediaCollection('frames_360')
-            ->useDisk('public');
+            ->useDisk($disk);
 
         // A single looping animation built from the frames above — used on cards, in the
         // app's list view, and anywhere a spin has to survive being shared as one file.
         $this->addMediaCollection('spin_preview')
-            ->useDisk('public')
+            ->useDisk($disk)
             ->singleFile();
     }
 

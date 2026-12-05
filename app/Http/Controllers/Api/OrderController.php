@@ -94,7 +94,7 @@ class OrderController extends Controller
 
         $receiptPath = null;
         if ($request->hasFile('receipt')) {
-            $receiptPath = $request->file('receipt')->store('receipts', 'public');
+            $receiptPath = $request->file('receipt')->store('receipts', config('filesystems.media_disk', 'public'));
         }
 
         $order = $workflow->submitPayment($order, $request->input('payment_reference'), $receiptPath);
