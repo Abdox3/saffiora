@@ -1,0 +1,48 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class AppSetting extends Model
+{
+    protected $primaryKey = 'key';
+
+    public $incrementing = false;
+
+    protected $keyType = 'string';
+
+    protected $fillable = [
+        'key',
+        'value',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'value' => 'json',
+        ];
+    }
+
+    public static function get(string $key, mixed $default = null): mixed
+    {
+        $setting = static::find($key);
+
+        return $setting ? $setting->value : $default;
+    }
+
+    public static function set(string $key, mixed $value): void
+    {
+        static::updateOrCreate(['key' => $key], ['value' => $value]);
+    }
+
+    public static function isCansEnabled(): bool
+    {
+        return (bool) static::get('cans_enabled', false);
+    }
+
+    public static function isCanItemsEnabled(): bool
+    {
+        return (bool) static::get('can_items_enabled', true);
+    }
+}

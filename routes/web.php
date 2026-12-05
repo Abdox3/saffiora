@@ -1,0 +1,32 @@
+<?php
+
+use App\Livewire\Storefront\CanFiller;
+use App\Livewire\Storefront\CanPage;
+use App\Livewire\Storefront\CartPage;
+use App\Livewire\Storefront\CheckoutPage;
+use App\Livewire\Storefront\Home;
+use App\Livewire\Storefront\OrderConfirmation;
+use App\Livewire\Storefront\ProductPage;
+use App\Support\Locale;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', Home::class)->name('storefront.home');
+Route::get('/cans/{slug}', CanPage::class)->name('storefront.can');
+Route::get('/products/{slug}', ProductPage::class)->name('storefront.product');
+// A can is committed to the cart first, then filled — the line id is what is being filled.
+Route::get('/cart/{line}/fill', CanFiller::class)->name('storefront.fill');
+Route::get('/cart', CartPage::class)->name('storefront.cart');
+Route::get('/checkout', CheckoutPage::class)->name('storefront.checkout');
+Route::get('/orders/{orderNumber}', OrderConfirmation::class)->name('storefront.confirmation');
+
+// Language switch: Arabic/RTL by default, English/LTR on request.
+Route::post('/locale', function (Request $request) {
+    $locale = $request->string('locale')->toString();
+
+    if (Locale::isSupported($locale)) {
+        $request->session()->put(Locale::SESSION_KEY, $locale);
+    }
+
+    return back();
+})->name('locale.switch');

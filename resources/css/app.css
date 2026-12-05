@@ -1,0 +1,71 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../views/**/*.blade.php';
+@source '../../app/Livewire/**/*.php';
+
+@theme {
+    --font-sans: 'Alexandria', 'Plus Jakarta Sans', 'Cairo', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Alexandria', 'Playfair Display', serif;
+
+    /* Luxury Golden Scent & Laverne Inspired Palette */
+    --color-naqsha-50: #faf8f5;
+    --color-naqsha-100: #f4eee3;
+    --color-naqsha-200: #e8dbca;
+    --color-naqsha-300: #d6be9f;
+    --color-naqsha-400: #c29f74;
+    --color-naqsha-500: #a9804e;
+    --color-naqsha-600: #8c6437;
+    --color-naqsha-700: #704c2c;
+    --color-naqsha-800: #573b24;
+    --color-naqsha-900: #3b2718;
+    --color-naqsha-950: #1c130b;
+
+    --color-gold-400: #f3cf7a;
+    --color-gold-500: #d4af37;
+    --color-gold-600: #b89125;
+    --color-gold-700: #937118;
+
+    --color-noir-900: #18181b;
+    --color-noir-950: #09090b;
+}
+
+/* Logical properties keep every layout correct in both RTL and LTR without per-side overrides. */
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    @apply bg-[#faf8f5] text-stone-900 antialiased font-sans selection:bg-amber-200 selection:text-stone-900;
+}
+
+/* Numerals stay Latin in both locales so prices and phone numbers read the same way. */
+.numeric {
+    font-variant-numeric: tabular-nums;
+    direction: ltr;
+    unicode-bidi: isolate;
+    display: inline-block;
+}
+
+[x-cloak] {
+    display: none !important;
+}
+
+/* Luxury animations and effects */
+@keyframes shimmer {
+    100% {
+        transform: translateX(100%);
+    }
+}
+
+.luxury-gradient {
+    background: linear-gradient(135deg, #18181b 0%, #27272a 50%, #09090b 100%);
+}
+
+.gold-gradient-text {
+    background: linear-gradient(135deg, #d4af37 0%, #f3cf7a 50%, #b89125 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+

@@ -1,0 +1,261 @@
+<?php
+
+namespace App\Filament\Resources\Orders\Tables;
+
+use App\Enums\FulfillmentType;
+use App\Enums\OrderStatus;
+use App\Enums\PaymentMethod;
+use App\Enums\PaymentStatus;
+use App\Models\Order;
+use App\Services\Orders\OrderWorkflowService;
+use App\Support\Locale;
+use App\Support\Roles;
+use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
+use Filament\Actions\ViewAction;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+
+class OrdersTable
+{
+    public static function configure(Table $table): Table
+    {
+        return $table
+            ->defaultSort('created_at', 'desc')
+            ->columns([
+                TextColumn::make('order_number')
+                    ->label(__('naqsha.admin.orders.number'))
+                    ->searchable()
+                    ->copyable()
+                    ->weight('bold'),
+                TextColumn::make('customer_name')
+                    ->label(__('naqsha.admin.orders.customer'))
+                    ->description(fn (Order $record) => $record->customer_phone)
+                    ->searchable(['customer_name', 'customer_phone']),
+                TextColumn::make('fulfillment_type')
+                    ->label(__('naqsha.fulfillment.type'))
+                    ->badge()
+                    ->formatStateUsing(fn (FulfillmentType $state) => $state->label())
+                    ->color(fn (FulfillmentType $state) => $state === FulfillmentType::Pickup ? 'warning' : 'info'),
+                TextColumn::make('deliveryZone.area_name_ar')
+                    ->label(__('naqsha.checkout.zone'))
+                    ->placeholder('—'),
+                TextColumn::make('status')
+                    ->label(__('naqsha.admin.orders.state'))
+                    ->badge()
+                    ->formatStateUsing(fn (OrderStatus $state) => $state->label())
+                    ->color(fn (OrderStatus $state) => $state->color()),
+                TextColumn::make('payment_method')
+                    ->label(__('naqsha.checkout.payment'))
+                    ->formatStateUsing(fn (PaymentMethod $state) => $state->label()),
+                TextColumn::make('payment_status')
+                    ->label(__('naqsha.admin.orders.payment_state'))
+                    ->badge()
+                    ->formatStateUsing(fn (PaymentStatus $state) => $state->label())
+                    ->color(fn (PaymentStatus $state) => $state->color()),
+                TextColumn::make('total')
+                    ->label(__('naqsha.common.total'))
+                    ->money(config('naqsha.currency.code'))
+                    ->sortable(),
+                TextColumn::make('reservation_expires_at')
+                    ->label(__('naqsha.admin.orders.payment'))
+                    ->since()
+                    ->placeholder('—')
+                    ->color('warning')
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('created_at')
+                    ->label(__('naqsha.fields.created_at'))
+                    ->dateTime()
+                    ->sortable(),
+            ])
+            ->filters([
+                SelectFilter::make('status')->options(OrderStatus::options()),
+                SelectFilter::make('fulfillment_type')->options(FulfillmentType::options())->label(__('naqsha.fulfillment.type')),
+                SelectFilter::make('payment_status')->options(PaymentStatus::options()),
+                SelectFilter::make('payment_method')->options(PaymentMethod::options()),
+                SelectFilter::make('delivery_zone_id')
+                    ->label(__('naqsha.checkout.zone'))
+                    ->relationship('deliveryZone', 'area_name_ar'),
+                Filter::make('awaiting_payment')
+                    ->label(__('naqsha.order_status.pending_payment'))
+                    ->query(fn (Builder $query) => $query
+                        ->where('payment_status', PaymentStatus::Pending)
+                        ->where('payment_method', PaymentMethod::ShamCash)),
+            ])
+            ->recordActions([
+                ActionGroup::make([
+                    ViewAction::make(),
+                    self::approvePaymentAction(),
+                    self::rejectPaymentAction(),
+                    self::markDeliveringAction(),
+                    self::markCompletedAction(),
+                    self::changeStatusAction(),
+                    self::cancelAction(),
+                ]),
+            ])
+            ->toolbarActions([]);
+    }
+
+    public static function approvePaymentAction(): Action
+    {
+        return Action::make('approvePayment')
+            ->label(__('naqsha.admin.orders.approve_payment'))
+            ->icon('heroicon-o-check-badge')
+            ->color('success')
+            ->visible(fn (Order $record) => $record->payment_status === PaymentStatus::Pending
+                && $record->payment_method->isPaidUpfront()
+                && $record->status !== OrderStatus::Cancelled
+                && (auth()->user()?->hasAnyRole([Roles::ADMIN, Roles::ORDER_MANAGER]) ?? false))
+            ->modalHeading(__('naqsha.admin.orders.confirm_approve_payment'))
+            ->modalDescription(__('naqsha.admin.orders.confirm_approve_payment_desc'))
+            ->schema([
+                TextInput::make('payment_reference')
+                    ->label(__('naqsha.checkout.payment_reference'))
+                    ->default(fn (Order $record) => $record->payment_reference),
+            ])
+            ->requiresConfirmation()
+            ->action(function (Order $record, array $data) {
+                app(OrderWorkflowService::class)->approvePayment($record, auth()->user(), $data['payment_reference'] ?? null);
+
+                Notification::make()
+                    ->title(__('naqsha.admin.orders.payment_approved_success'))
+                    ->success()
+                    ->send();
+            });
+    }
+
+    public static function verifyPaymentAction(): Action
+    {
+        return self::approvePaymentAction();
+    }
+
+    public static function rejectPaymentAction(): Action
+    {
+        return Action::make('rejectPayment')
+            ->label(__('naqsha.admin.orders.reject_payment'))
+            ->icon('heroicon-o-x-circle')
+            ->color('danger')
+            ->visible(fn (Order $record) => $record->payment_status === PaymentStatus::Pending
+                && $record->payment_method->isPaidUpfront()
+                && $record->status !== OrderStatus::Cancelled
+                && (auth()->user()?->hasAnyRole([Roles::ADMIN, Roles::ORDER_MANAGER]) ?? false))
+            ->modalHeading(__('naqsha.admin.orders.confirm_reject_payment'))
+            ->schema([
+                Textarea::make('reason')
+                    ->label(__('naqsha.admin.orders.reject_reason'))
+                    ->helperText(__('naqsha.admin.orders.reject_reason_help'))
+                    ->required()
+                    ->rows(3),
+            ])
+            ->requiresConfirmation()
+            ->action(function (Order $record, array $data) {
+                app(OrderWorkflowService::class)->rejectPayment($record, $data['reason'], auth()->user());
+
+                Notification::make()
+                    ->title(__('naqsha.admin.orders.reject_payment_success'))
+                    ->success()
+                    ->send();
+            });
+    }
+
+    public static function markDeliveringAction(): Action
+    {
+        return Action::make('markDelivering')
+            ->label(__('naqsha.admin.orders.mark_delivering'))
+            ->icon('heroicon-o-truck')
+            ->color('primary')
+            ->visible(fn (Order $record) => $record->isClearedToShip()
+                && $record->isDelivery()
+                && $record->status === OrderStatus::Preparing
+                && (auth()->user()?->hasAnyRole([Roles::ADMIN, Roles::ORDER_MANAGER]) ?? false))
+            ->modalHeading(__('naqsha.admin.orders.confirm_mark_delivering'))
+            ->modalDescription(__('naqsha.admin.orders.confirm_mark_delivering_desc'))
+            ->requiresConfirmation()
+            ->action(function (Order $record) {
+                app(OrderWorkflowService::class)->markDelivering($record);
+
+                Notification::make()
+                    ->title(__('naqsha.admin.orders.marked_delivering_success'))
+                    ->success()
+                    ->send();
+            });
+    }
+
+    public static function markCompletedAction(): Action
+    {
+        return Action::make('markCompleted')
+            ->label(fn (Order $record) => $record->isCashOnDelivery() && ! $record->isPaid()
+                ? __('naqsha.admin.orders.mark_completed_cash')
+                : __('naqsha.admin.orders.mark_completed'))
+            ->icon('heroicon-o-check-circle')
+            ->color('success')
+            ->visible(fn (Order $record) => $record->isClearedToShip()
+                && ($record->status === OrderStatus::Delivering || ($record->isPickup() && $record->status === OrderStatus::Preparing))
+                && (auth()->user()?->hasAnyRole([Roles::ADMIN, Roles::ORDER_MANAGER]) ?? false))
+            ->modalHeading(__('naqsha.admin.orders.confirm_mark_completed'))
+            ->modalDescription(fn (Order $record) => $record->isCashOnDelivery() && ! $record->isPaid()
+                ? __('naqsha.admin.orders.confirm_mark_completed_cash_desc', [
+                    'amount' => number_format((float) $record->total).' '.Locale::currencySymbol(),
+                ])
+                : __('naqsha.admin.orders.confirm_mark_completed_desc'))
+            ->requiresConfirmation()
+            ->action(function (Order $record) {
+                app(OrderWorkflowService::class)->markCompleted($record, auth()->user());
+
+                Notification::make()
+                    ->title(__('naqsha.admin.orders.marked_completed_success'))
+                    ->success()
+                    ->send();
+            });
+    }
+
+    public static function changeStatusAction(): Action
+    {
+        return Action::make('changeStatus')
+            ->label(__('naqsha.admin.orders.advance_status'))
+            ->icon('heroicon-o-arrow-path')
+            ->schema([
+                Select::make('status')
+                    ->label(__('naqsha.admin.orders.advance_status'))
+                    ->options(OrderStatus::options())
+                    ->default(fn (Order $record) => $record->status->value)
+                    ->required(),
+            ])
+            ->action(function (Order $record, array $data) {
+                app(OrderWorkflowService::class)->changeStatus($record, OrderStatus::from($data['status']), auth()->user());
+
+                Notification::make()->title(__('naqsha.common.save'))->success()->send();
+            });
+    }
+
+    public static function cancelAction(): Action
+    {
+        return Action::make('cancelOrder')
+            ->label(__('naqsha.admin.orders.cancel_order'))
+            ->icon('heroicon-o-x-circle')
+            ->color('danger')
+            ->visible(fn (Order $record) => $record->status !== OrderStatus::Cancelled
+                && (auth()->user()?->hasAnyRole([Roles::ADMIN, Roles::ORDER_MANAGER]) ?? false))
+            ->schema([
+                Textarea::make('reason')
+                    ->label(__('naqsha.admin.orders.cancel_reason'))
+                    ->rows(2),
+            ])
+            ->requiresConfirmation()
+            ->action(function (Order $record, array $data) {
+                app(OrderWorkflowService::class)->cancel($record, $data['reason'] ?? null);
+
+                Notification::make()
+                    ->title(__('naqsha.admin.orders.cancelled_success'))
+                    ->success()
+                    ->send();
+            });
+    }
+}
