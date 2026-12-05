@@ -8,7 +8,7 @@
     <nav class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
         {{-- Brand Logo & Name --}}
         <a href="{{ route('storefront.home') }}" class="group flex items-center gap-2.5 transition">
-            <img src="{{ asset('images/saffrosy.svg') }}" alt="{{ Locale::brand() }}" class="h-10 w-10 shrink-0 object-contain transition duration-300 group-hover:scale-105" />
+            <img src="{{ asset('images/saffiora.svg') }}" alt="{{ Locale::brand() }}" class="h-10 w-10 shrink-0 object-contain transition duration-300 group-hover:scale-105" />
             <div class="flex flex-col">
                 <span class="text-2xl font-black tracking-tight text-stone-950 transition font-sans group-hover:text-amber-700">
                     {{ Locale::brand() }}

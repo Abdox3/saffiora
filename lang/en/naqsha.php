@@ -2,7 +2,7 @@
 
 return [
 
-    'brand' => 'Saffrosy',
+    'brand' => 'Saffiora',
     'tagline' => 'Fine fragrances, chosen with care',
 
     'nav' => [
@@ -615,8 +615,8 @@ return [
 
     'store' => [
         'tagline' => 'Fine fragrances, chosen with care',
-        'meta_description' => 'Saffrosy — a fragrance boutique in Aleppo. Perfumes for women, men and everyone, in several sizes, with cash on delivery or Sham Cash.',
-        'meta_description_cod' => 'Saffrosy — a fragrance boutique in Aleppo. Perfumes for women, men and everyone, in several sizes, with cash on delivery.',
+        'meta_description' => 'Saffiora — a fragrance boutique in Aleppo. Perfumes for women, men and everyone, in several sizes, with cash on delivery or Sham Cash.',
+        'meta_description_cod' => 'Saffiora — a fragrance boutique in Aleppo. Perfumes for women, men and everyone, in several sizes, with cash on delivery.',
         'announcement' => 'Delivery across Aleppo — pay cash on delivery',
         'whatsapp' => 'Chat on WhatsApp',
         'payments' => 'Cash on delivery or Sham Cash',
@@ -630,7 +630,7 @@ return [
             'sham_title' => 'Sham Cash',
             'sham_body' => 'Transfer easily from the Sham Cash app',
         ],
-        'about' => 'Saffrosy is a fragrance boutique in Aleppo. We choose perfumes with care and offer them in the sizes that suit you, with quick delivery and easy payment.',
+        'about' => 'Saffiora is a fragrance boutique in Aleppo. We choose perfumes with care and offer them in the sizes that suit you, with quick delivery and easy payment.',
         'shop' => 'Shop',
         'care' => 'Customer care',
         'whatsapp_label' => 'WhatsApp:',

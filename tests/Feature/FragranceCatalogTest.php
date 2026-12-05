@@ -37,13 +37,13 @@ class FragranceCatalogTest extends TestCase
     public function test_the_product_page_shows_brand_concentration_and_notes(): void
     {
         $product = Product::factory()->regular()->withStock(5)->create([
-            'brand' => 'Saffrosy',
+            'brand' => 'Saffiora',
             'concentration' => FragranceConcentration::EauDeParfum,
             'notes' => ['top' => ['ar' => 'برغموت، ليتشي', 'en' => 'Bergamot, Lychee']],
         ]);
 
         Livewire::test(ProductPage::class, ['slug' => $product->slug])
-            ->assertSee('Saffrosy')
+            ->assertSee('Saffiora')
             ->assertSee(FragranceConcentration::EauDeParfum->label())
             ->assertSee('برغموت')
             ->assertSee('ليتشي');

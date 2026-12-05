@@ -9,8 +9,8 @@ return [
     */
 
     'brand' => [
-        'name_ar' => env('NAQSHA_BRAND_AR', 'سافروزي'),
-        'name_en' => env('NAQSHA_BRAND_EN', 'Saffrosy'),
+        'name_ar' => env('NAQSHA_BRAND_AR', 'سافيورا'),
+        'name_en' => env('NAQSHA_BRAND_EN', 'Saffiora'),
     ],
 
     /*

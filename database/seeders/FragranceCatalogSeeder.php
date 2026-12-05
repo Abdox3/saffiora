@@ -91,7 +91,7 @@ class FragranceCatalogSeeder extends Seeder
                     'name_en' => $fragrance['name_en'],
                     'description_ar' => $fragrance['description_ar']." ({$fragrance['ml']} مل)",
                     'description_en' => $fragrance['description_en']." ({$fragrance['ml']} ml)",
-                    'brand' => 'Saffrosy',
+                    'brand' => 'Saffiora',
                     'gender' => $fragrance['gender'],
                     'concentration' => $fragrance['concentration'],
                     'notes' => collect($fragrance['notes'])->map(fn (array $pair) => ['ar' => $pair[0], 'en' => $pair[1]])->all(),

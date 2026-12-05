@@ -43,7 +43,7 @@ class AdminPanelTest extends TestCase
             ->get('/admin')
             ->assertOk()
             ->assertSee('dir="rtl"', false)
-            ->assertSee('سافروزي');
+            ->assertSee('سافيورا');
     }
 
     public function test_admins_can_toggle_sham_cash_on_and_off_from_store_settings(): void
@@ -70,13 +70,13 @@ class AdminPanelTest extends TestCase
         Livewire::test(StoreSettings::class)
             ->set('data.sham_cash_enabled', true)
             ->set('data.sham_cash_account', '0933 111 222')
-            ->set('data.sham_cash_account_name', 'Saffrosy')
+            ->set('data.sham_cash_account_name', 'Saffiora')
             ->call('save')
             ->assertHasNoErrors();
 
         $this->assertTrue(ShamCash::isEnabled());
         $this->assertSame('0933 111 222', ShamCash::account());
-        $this->assertSame('Saffrosy', ShamCash::accountName());
+        $this->assertSame('Saffiora', ShamCash::accountName());
         $this->assertContains(PaymentMethod::ShamCash, PaymentMethod::available());
         $this->getJson('/api/v1/bootstrap')
             ->assertJsonPath('sham_cash_enabled', true)

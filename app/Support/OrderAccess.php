@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\URL;
  */
 final class OrderAccess
 {
-    public const SESSION_KEY = 'saffrosy.orders';
+    public const SESSION_KEY = 'saffiora.orders';
 
     public static function grant(Order $order): void
     {

@@ -17,7 +17,7 @@ class LocalizationTest extends TestCase
             ->assertOk()
             ->assertSee('dir="rtl"', false)
             ->assertSee('lang="ar"', false)
-            ->assertSee('سافروزي');
+            ->assertSee('سافيورا');
     }
 
     public function test_a_device_reporting_english_still_gets_arabic(): void
@@ -35,7 +35,7 @@ class LocalizationTest extends TestCase
         $this->get('/')
             ->assertSee('dir="ltr"', false)
             ->assertSee('lang="en"', false)
-            ->assertSee('Saffrosy');
+            ->assertSee('Saffiora');
     }
 
     public function test_an_unsupported_locale_is_ignored(): void
@@ -61,12 +61,12 @@ class LocalizationTest extends TestCase
         app()->setLocale('ar');
         $this->assertTrue(Locale::isRtl());
         $this->assertSame('right', Locale::start());
-        $this->assertSame('سافروزي', Locale::brand());
+        $this->assertSame('سافيورا', Locale::brand());
 
         app()->setLocale('en');
         $this->assertFalse(Locale::isRtl());
         $this->assertSame('left', Locale::start());
-        $this->assertSame('Saffrosy', Locale::brand());
+        $this->assertSame('Saffiora', Locale::brand());
     }
 
     public function test_every_arabic_translation_key_has_an_english_counterpart(): void
