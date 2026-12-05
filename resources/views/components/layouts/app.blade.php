@@ -10,7 +10,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ filled($title ?? null) ? $title.' — '.Locale::brand() : Locale::brand().' | '.__('naqsha.store.tagline') }}</title>
-    <meta name="description" content="{{ __('naqsha.store.meta_description') }}">
+    <meta name="description" content="{{ \App\Support\ShamCash::isAvailable() ? __('naqsha.store.meta_description') : __('naqsha.store.meta_description_cod') }}">
 
     {{-- Luxury Google Fonts: Alexandria & Plus Jakarta Sans --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -39,7 +39,7 @@
                     </a>
                     <span>|</span>
                 @endif
-                <span class="text-amber-400 font-semibold">{{ __('naqsha.store.payments') }}</span>
+                <span class="text-amber-400 font-semibold">{{ \App\Support\ShamCash::isAvailable() ? __('naqsha.store.payments') : __('naqsha.payment_method.cash_on_delivery') }}</span>
             </div>
         </div>
     </aside>
@@ -56,7 +56,11 @@
     <footer class="mt-20 bg-[#111111] text-stone-300 border-t border-stone-800">
         {{-- Luxury Brand Features Strip --}}
         <div class="border-b border-stone-800/80 bg-[#161616]">
-            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 grid grid-cols-2 md:grid-cols-4 gap-6 text-center sm:text-start">
+            <div @class([
+                'mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 grid gap-6 text-center sm:text-start',
+                'grid-cols-2 md:grid-cols-4' => \App\Support\ShamCash::isAvailable(),
+                'grid-cols-1 sm:grid-cols-3' => ! \App\Support\ShamCash::isAvailable(),
+            ])>
                 <div class="flex items-center gap-3.5 justify-center sm:justify-start">
                     <div class="h-10 w-10 rounded-full bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shrink-0 text-amber-400">
                         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
@@ -87,15 +91,17 @@
                     </div>
                 </div>
 
-                <div class="flex items-center gap-3.5 justify-center sm:justify-start">
-                    <div class="h-10 w-10 rounded-full bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shrink-0 text-amber-400">
-                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"/></svg>
+                @if (\App\Support\ShamCash::isAvailable())
+                    <div class="flex items-center gap-3.5 justify-center sm:justify-start">
+                        <div class="h-10 w-10 rounded-full bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shrink-0 text-amber-400">
+                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"/></svg>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold text-white uppercase tracking-wider">{{ __('naqsha.store.features.sham_title') }}</h4>
+                            <p class="text-[11px] text-stone-400 mt-0.5">{{ __('naqsha.store.features.sham_body') }}</p>
+                        </div>
                     </div>
-                    <div>
-                        <h4 class="text-xs font-bold text-white uppercase tracking-wider">{{ __('naqsha.store.features.sham_title') }}</h4>
-                        <p class="text-[11px] text-stone-400 mt-0.5">{{ __('naqsha.store.features.sham_body') }}</p>
-                    </div>
-                </div>
+                @endif
             </div>
         </div>
 

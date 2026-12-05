@@ -46,22 +46,62 @@ class AdminPanelTest extends TestCase
             ->assertSee('سافروزي');
     }
 
-    public function test_admins_set_the_sham_cash_account_customers_pay_into(): void
+    public function test_admins_can_toggle_sham_cash_on_and_off_from_store_settings(): void
     {
         $this->actingAs($this->staff(Roles::ADMIN))
             ->get('/admin/store-settings')
             ->assertOk();
 
+        // Disabled by default, even if a fallback account is configured.
+        config(['naqsha.checkout.sham_cash_account' => '0933 000 000']);
+        $this->assertFalse(ShamCash::isEnabled());
         $this->assertNotContains(PaymentMethod::ShamCash, PaymentMethod::available());
 
+        config(['naqsha.checkout.sham_cash_account' => null]);
+
+        // Enabling without an account or QR code fails validation.
         Livewire::test(StoreSettings::class)
+            ->set('data.sham_cash_enabled', true)
+            ->set('data.sham_cash_account', '')
+            ->call('save')
+            ->assertHasErrors(['data.sham_cash_account']);
+
+        // Enabling with an account makes Sham Cash available at checkout and bootstrap.
+        Livewire::test(StoreSettings::class)
+            ->set('data.sham_cash_enabled', true)
             ->set('data.sham_cash_account', '0933 111 222')
             ->set('data.sham_cash_account_name', 'Saffrosy')
             ->call('save')
             ->assertHasNoErrors();
 
+        $this->assertTrue(ShamCash::isEnabled());
         $this->assertSame('0933 111 222', ShamCash::account());
         $this->assertSame('Saffrosy', ShamCash::accountName());
+        $this->assertContains(PaymentMethod::ShamCash, PaymentMethod::available());
+        $this->getJson('/api/v1/bootstrap')
+            ->assertJsonPath('sham_cash_enabled', true)
+            ->assertJsonPath('sham_cash_account', '0933 111 222');
+
+        // Toggling off disables Sham Cash while preserving the saved account for later re-enabling.
+        Livewire::test(StoreSettings::class)
+            ->set('data.sham_cash_enabled', false)
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->assertFalse(ShamCash::isEnabled());
+        $this->assertSame('0933 111 222', ShamCash::account());
+        $this->assertNotContains(PaymentMethod::ShamCash, PaymentMethod::available());
+        $this->getJson('/api/v1/bootstrap')
+            ->assertJsonPath('sham_cash_enabled', false)
+            ->assertJsonPath('sham_cash_account', null);
+
+        // Toggling back on restores Sham Cash immediately.
+        Livewire::test(StoreSettings::class)
+            ->set('data.sham_cash_enabled', true)
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->assertTrue(ShamCash::isEnabled());
         $this->assertContains(PaymentMethod::ShamCash, PaymentMethod::available());
     }
 

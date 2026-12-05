@@ -96,6 +96,11 @@ class CategoryForm
                             ->disk('public')
                             ->image()
                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                            ->rules([
+                                'mimes:jpg,jpeg,png,webp',
+                                'mimetypes:image/jpeg,image/png,image/webp',
+                                'extensions:jpg,jpeg,png,webp',
+                            ])
                             ->openable()
                             ->downloadable()
                             ->conversion('thumb')

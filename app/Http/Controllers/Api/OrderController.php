@@ -72,7 +72,14 @@ class OrderController extends Controller
         $request->validate([
             'phone' => ['required', 'string'],
             'payment_reference' => ['required', 'string', 'max:120'],
-            'receipt' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'receipt' => [
+                'nullable',
+                'file',
+                'mimes:jpg,jpeg,png,webp,pdf',
+                'mimetypes:image/jpeg,image/png,image/webp,application/pdf',
+                'extensions:jpg,jpeg,png,webp,pdf',
+                'max:5120',
+            ],
         ]);
 
         $order = $this->findForPhone($orderNumber, $request->string('phone'));

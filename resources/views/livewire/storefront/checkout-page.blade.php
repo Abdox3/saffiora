@@ -180,7 +180,7 @@
             <section class="space-y-4 rounded-3xl border border-stone-200/90 bg-white p-6 sm:p-7 shadow-2xs">
                 <h2 class="text-base font-extrabold text-stone-950">{{ __('naqsha.checkout.payment') }}</h2>
 
-                <div class="grid gap-3 sm:grid-cols-2">
+                <div @class(['grid gap-3', 'sm:grid-cols-2' => count($paymentMethods) > 1])>
                     @foreach ($paymentMethods as $method)
                         <label @class([
                             'flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition-all',

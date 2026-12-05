@@ -163,7 +163,7 @@
 
                     @if (! auth()->check())
                         <div class="rounded-2xl border border-amber-200/80 bg-amber-50/50 p-4 text-xs text-stone-800 space-y-2.5">
-                            <p class="font-medium text-[11px] leading-relaxed">{{ __('naqsha.cart.save_cart_note') }}</p>
+                            <p class="font-medium text-[11px] leading-relaxed">{{ \App\Support\ShamCash::isAvailable() ? __('naqsha.cart.save_cart_note') : __('naqsha.cart.save_cart_note_default') }}</p>
                             <button type="button" wire:click="toggleAuthModal"
                                     class="w-full rounded-xl border border-stone-200 bg-white py-2 text-center text-xs font-bold text-stone-900 hover:bg-stone-50 shadow-2xs transition">
                                 🔐 {{ __('naqsha.cart.login_to_save') }}

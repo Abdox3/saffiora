@@ -9,11 +9,13 @@ use App\Enums\PaymentStatus;
 use App\Enums\SelectionSource;
 use App\Livewire\Storefront\CheckoutPage;
 use App\Models\AnalyticsEvent;
+use App\Models\AppSetting;
 use App\Models\DeliveryZone;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
 use App\Services\Orders\Cart;
+use App\Support\ShamCash;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -68,8 +70,29 @@ class CheckoutTest extends TestCase
         $this->assertSame(3, $order->items()->count());
     }
 
+    public function test_sham_cash_is_disabled_by_default_even_when_an_account_is_configured(): void
+    {
+        config(['naqsha.checkout.sham_cash_account' => '0933 111 222']);
+        $this->fillCart();
+        $zone = DeliveryZone::factory()->create();
+
+        Livewire::test(CheckoutPage::class)
+            ->assertViewHas('paymentMethods', [PaymentMethod::CashOnDelivery])
+            ->set('customer_name', 'سامر الحلبي')
+            ->set('customer_phone', '0912345678')
+            ->set('delivery_zone_id', $zone->id)
+            ->set('address_line', 'حلب، الفرقان، شارع 3')
+            ->set('payment_method', PaymentMethod::ShamCash->value)
+            ->set('payment_reference', 'SC-1')
+            ->call('placeOrder')
+            ->assertHasErrors('payment_method');
+
+        $this->assertSame(0, Order::count());
+    }
+
     public function test_sham_cash_is_not_offered_until_an_account_is_set(): void
     {
+        AppSetting::set(ShamCash::ENABLED_KEY, true);
         config(['naqsha.checkout.sham_cash_account' => null]);
         $this->fillCart();
         $zone = DeliveryZone::factory()->create();
@@ -90,6 +113,7 @@ class CheckoutTest extends TestCase
 
     public function test_sham_cash_checkout_shows_the_account_to_pay(): void
     {
+        AppSetting::set(ShamCash::ENABLED_KEY, true);
         config(['naqsha.checkout.sham_cash_account' => '0933 111 222']);
         $this->fillCart();
 
@@ -100,6 +124,7 @@ class CheckoutTest extends TestCase
 
     public function test_sham_cash_requires_a_transfer_reference(): void
     {
+        AppSetting::set(ShamCash::ENABLED_KEY, true);
         config(['naqsha.checkout.sham_cash_account' => '0933 111 222']);
         $this->fillCart();
         $zone = DeliveryZone::factory()->create();

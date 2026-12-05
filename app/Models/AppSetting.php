@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\ShamCash;
 use Illuminate\Database\Eloquent\Model;
 
 class AppSetting extends Model
@@ -34,6 +35,11 @@ class AppSetting extends Model
     public static function set(string $key, mixed $value): void
     {
         static::updateOrCreate(['key' => $key], ['value' => $value]);
+    }
+
+    public static function isShamCashEnabled(): bool
+    {
+        return (bool) static::get(ShamCash::ENABLED_KEY, false);
     }
 
     public static function isCansEnabled(): bool

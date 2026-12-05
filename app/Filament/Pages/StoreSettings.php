@@ -58,6 +58,7 @@ class StoreSettings extends Page implements HasForms
         $hours = StoreDetails::stored(StoreDetails::HOURS_KEY);
 
         $this->form->fill([
+            'sham_cash_enabled' => AppSetting::isShamCashEnabled(),
             'sham_cash_account' => AppSetting::get(ShamCash::ACCOUNT_KEY),
             'sham_cash_account_name' => AppSetting::get(ShamCash::ACCOUNT_NAME_KEY),
             'sham_cash_qr' => AppSetting::get(ShamCash::QR_KEY),
@@ -79,10 +80,18 @@ class StoreSettings extends Page implements HasForms
                     ->description(__('naqsha.admin.settings.sham_cash_help'))
                     ->columnSpanFull()
                     ->schema([
+                        Toggle::make('sham_cash_enabled')
+                            ->label(__('naqsha.admin.settings.sham_cash_enabled'))
+                            ->helperText(__('naqsha.admin.settings.sham_cash_enabled_help'))
+                            ->default(false)
+                            ->live(),
                         Grid::make(2)->schema([
                             TextInput::make('sham_cash_account')
                                 ->label(__('naqsha.admin.settings.sham_cash_account'))
                                 ->helperText(__('naqsha.admin.settings.sham_cash_account_help'))
+                                ->required(fn ($get): bool => (bool) $get('sham_cash_enabled')
+                                    && blank($get('sham_cash_qr'))
+                                    && blank(config('naqsha.checkout.sham_cash_account')))
                                 ->maxLength(120)
                                 ->extraInputAttributes(['dir' => 'ltr']),
                             TextInput::make('sham_cash_account_name')
@@ -94,6 +103,11 @@ class StoreSettings extends Page implements HasForms
                             ->helperText(__('naqsha.admin.settings.sham_cash_qr_help'))
                             ->image()
                             ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp'])
+                            ->rules([
+                                'mimes:png,jpg,jpeg,webp',
+                                'mimetypes:image/png,image/jpeg,image/webp',
+                                'extensions:png,jpg,jpeg,webp',
+                            ])
                             ->maxSize(2048)
                             ->disk('public')
                             ->directory('payments')
@@ -145,6 +159,7 @@ class StoreSettings extends Page implements HasForms
     {
         $state = $this->form->getState();
 
+        AppSetting::set(ShamCash::ENABLED_KEY, (bool) ($state['sham_cash_enabled'] ?? false));
         AppSetting::set(ShamCash::ACCOUNT_KEY, trim((string) ($state['sham_cash_account'] ?? '')) ?: null);
         AppSetting::set(ShamCash::ACCOUNT_NAME_KEY, trim((string) ($state['sham_cash_account_name'] ?? '')) ?: null);
         AppSetting::set(ShamCash::QR_KEY, $state['sham_cash_qr'] ?: null);

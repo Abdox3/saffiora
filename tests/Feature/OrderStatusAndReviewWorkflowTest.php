@@ -11,6 +11,7 @@ use App\Livewire\Storefront\CheckoutPage;
 use App\Livewire\Storefront\OrderConfirmation;
 use App\Mail\OrderStatusChangedMail;
 use App\Mail\ProductReviewInvitationMail;
+use App\Models\AppSetting;
 use App\Models\DeliveryZone;
 use App\Models\Order;
 use App\Models\Product;
@@ -20,7 +21,9 @@ use App\Services\Orders\Cart;
 use App\Services\Orders\OrderWorkflowService;
 use App\Support\OrderAccess;
 use App\Support\Roles;
+use App\Support\ShamCash;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role;
@@ -55,6 +58,7 @@ class OrderStatusAndReviewWorkflowTest extends TestCase
     public function test_a_sham_cash_reference_waits_for_staff_to_verify_it(): void
     {
         Mail::fake();
+        AppSetting::set(ShamCash::ENABLED_KEY, true);
         config(['naqsha.checkout.sham_cash_account' => '0933 111 222']);
         $this->fillCart();
         $zone = DeliveryZone::factory()->create(['base_fee' => 10000]);
@@ -103,6 +107,29 @@ class OrderStatusAndReviewWorkflowTest extends TestCase
         $this->assertSame(OrderStatus::PendingPayment, $order->status);
         $this->assertSame(PaymentStatus::Pending, $order->payment_status);
         $this->assertSame('SHAM-789012', $order->payment_reference);
+    }
+
+    public function test_spoofed_php_receipt_upload_is_rejected(): void
+    {
+        $order = Order::factory()->create([
+            'customer_phone' => '0912345678',
+            'payment_method' => PaymentMethod::ShamCash,
+            'status' => OrderStatus::PendingPayment,
+            'payment_status' => PaymentStatus::Pending,
+            'payment_reference' => null,
+        ]);
+
+        // Polyglot payload: PNG magic header followed by PHP code with a .php filename.
+        $polyglot = UploadedFile::fake()->createWithContent(
+            'shell.php',
+            "\x89PNG\r\n\x1a\n<?php echo 'pwned'; ?>"
+        );
+
+        $this->postJson("/api/v1/orders/{$order->order_number}/pay", [
+            'phone' => '0912345678',
+            'payment_reference' => 'SHAM-999',
+            'receipt' => $polyglot,
+        ])->assertStatus(422)->assertJsonValidationErrors('receipt');
     }
 
     public function test_payment_details_cannot_reopen_an_order_that_is_not_waiting_for_a_transfer(): void

@@ -104,7 +104,14 @@ class OrderConfirmation extends Component
 
         $this->validate([
             'payment_reference' => ['required', 'string', 'max:120'],
-            'receipt' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'receipt' => [
+                'nullable',
+                'file',
+                'mimes:jpg,jpeg,png,webp,pdf',
+                'mimetypes:image/jpeg,image/png,image/webp,application/pdf',
+                'extensions:jpg,jpeg,png,webp,pdf',
+                'max:5120',
+            ],
         ], [], [
             'payment_reference' => __('naqsha.checkout.payment_reference'),
             'receipt' => __('naqsha.checkout.receipt'),

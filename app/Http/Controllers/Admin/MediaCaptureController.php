@@ -34,7 +34,14 @@ class MediaCaptureController extends Controller
         $data = $request->validate([
             'session' => ['required', 'string', 'regex:/^[A-Za-z0-9\-]{8,64}$/'],
             'index' => ['required', 'integer', 'min:0', 'max:59'],
-            'frame' => ['required', 'image', 'mimes:jpeg,jpg,png,webp', 'max:8192'],
+            'frame' => [
+                'required',
+                'image',
+                'mimes:jpeg,jpg,png,webp',
+                'mimetypes:image/jpeg,image/png,image/webp',
+                'extensions:jpeg,jpg,png,webp',
+                'max:8192',
+            ],
         ]);
 
         $dir = $this->sessionDirectory($request, $product, $data['session']);

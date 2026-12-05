@@ -34,7 +34,7 @@ enum PaymentMethod: string
     {
         return array_values(array_filter(
             self::cases(),
-            fn (self $method) => $method !== self::ShamCash || ShamCash::isConfigured(),
+            fn (self $method) => $method !== self::ShamCash || ShamCash::isAvailable(),
         ));
     }
 
