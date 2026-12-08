@@ -13,6 +13,7 @@ class AnalyticsEvent extends Model
     {
         return [
             'properties' => 'array',
+            'is_returning' => 'boolean',
         ];
     }
 

@@ -218,6 +218,29 @@
     </footer>
 
     <x-storefront.toast />
+
+    @if (config('naqsha.analytics.enabled', true))
+        <script>
+            document.addEventListener('click', function (e) {
+                const el = e.target && e.target.closest ? e.target.closest('a, button') : null;
+                if (!el || el.hasAttribute('data-no-track')) return;
+                const label = (el.getAttribute('data-track') || el.getAttribute('aria-label') || el.innerText || el.getAttribute('href') || '').trim().replace(/\s+/g, ' ').slice(0, 120);
+                if (!label) return;
+                const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+                if (!token) return;
+                const fd = new FormData();
+                fd.append('_token', token);
+                fd.append('target', label);
+                fd.append('path', window.location.pathname || '/');
+                if (el.tagName === 'A' && el.getAttribute('href')) {
+                    fd.append('href', el.getAttribute('href').slice(0, 500));
+                }
+                if (navigator.sendBeacon) {
+                    navigator.sendBeacon('{{ route('analytics.click') }}', fd);
+                }
+            }, { passive: true });
+        </script>
+    @endif
 </body>
 </html>
 

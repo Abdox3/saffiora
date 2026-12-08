@@ -5,6 +5,8 @@ namespace App\Services\Analytics;
 use App\Enums\OrderStatus;
 use App\Enums\ProductType;
 use App\Enums\SelectionSource;
+use App\Support\VisitorContext;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -52,8 +54,9 @@ class AnalyticsQueries
     {
         foreach (array_keys(DateRange::options()) as $key) {
             $range = DateRange::make($key);
-            foreach (['best_selling', 'set_adoption', 'pairings', 'averages', 'zones', 'payment_split', 'funnel', 'gross_margin'] as $metric) {
+            foreach (['best_selling', 'set_adoption', 'pairings', 'averages', 'zones', 'payment_split', 'funnel', 'gross_margin', 'traffic_overview', 'traffic_series', 'traffic_sources', 'top_pages', 'top_clicks', 'device_breakdown'] as $metric) {
                 Cache::forget($range->cacheKey($metric.'.can'));
+                Cache::forget($range->cacheKey($metric.'.regular'));
                 Cache::forget($range->cacheKey($metric.'.hospitality_item'));
                 Cache::forget($range->cacheKey($metric));
             }
@@ -288,5 +291,358 @@ class AnalyticsQueries
 
             return $result;
         });
+    }
+
+    /**
+     * Headline GA-style web traffic metrics with period-over-period % deltas.
+     *
+     * @return array{
+     *     page_views: int,
+     *     clicks: int,
+     *     unique_visitors: int,
+     *     sessions: int,
+     *     new_visitors: int,
+     *     returning_visitors: int,
+     *     returning_rate: float,
+     *     new_rate: float,
+     *     ctr: float,
+     *     pages_per_session: float,
+     *     deltas: array{views: ?float, clicks: ?float, visitors: ?float, orders: ?float, revenue: ?float}
+     * }
+     */
+    public function trafficOverview(DateRange $range): array
+    {
+        return $this->remember('traffic_overview', $range, function () use ($range) {
+            $current = $this->rawTrafficCounts($range);
+            $prevRange = $range->previousPeriod();
+            $prevTraffic = $prevRange ? $this->rawTrafficCounts($prevRange) : null;
+
+            $currentOrders = $this->averages($range);
+            $prevOrders = $prevRange ? $this->averages($prevRange) : null;
+
+            $totalClassified = $current['new_visitors'] + $current['returning_visitors'];
+
+            return [
+                'page_views' => $current['page_views'],
+                'clicks' => $current['clicks'],
+                'unique_visitors' => $current['unique_visitors'],
+                'sessions' => $current['sessions'],
+                'new_visitors' => $current['new_visitors'],
+                'returning_visitors' => $current['returning_visitors'],
+                'returning_rate' => $totalClassified > 0 ? round($current['returning_visitors'] / $totalClassified * 100, 1) : 0.0,
+                'new_rate' => $totalClassified > 0 ? round($current['new_visitors'] / $totalClassified * 100, 1) : 0.0,
+                'ctr' => $current['page_views'] > 0 ? round($current['clicks'] / $current['page_views'] * 100, 1) : 0.0,
+                'pages_per_session' => $current['sessions'] > 0 ? round($current['page_views'] / $current['sessions'], 1) : 0.0,
+                'deltas' => [
+                    'views' => $prevTraffic ? $this->percentDelta($current['page_views'], $prevTraffic['page_views']) : null,
+                    'clicks' => $prevTraffic ? $this->percentDelta($current['clicks'], $prevTraffic['clicks']) : null,
+                    'visitors' => $prevTraffic ? $this->percentDelta($current['unique_visitors'], $prevTraffic['unique_visitors']) : null,
+                    'orders' => $prevOrders ? $this->percentDelta($currentOrders['orders'], $prevOrders['orders']) : null,
+                    'revenue' => $prevOrders ? $this->percentDelta($currentOrders['revenue'], $prevOrders['revenue']) : null,
+                ],
+            ];
+        });
+    }
+
+    /**
+     * Time-series buckets (daily for <= 95 days, monthly for year / longer ranges) for SVG charts.
+     *
+     * @return list<array{bucket: string, label: string, views: int, visitors: int, clicks: int}>
+     */
+    public function trafficSeries(DateRange $range): array
+    {
+        return $this->remember('traffic_series', $range, function () use ($range) {
+            $rows = $range->apply(
+                DB::table('analytics_events')
+                    ->whereIn('name', ['page_view', 'click'])
+                    ->select(['name', 'visitor_id', 'session_id', 'created_at']),
+                'analytics_events.created_at'
+            )->get();
+
+            $from = $range->from;
+            $to = $range->to ?? CarbonImmutable::now();
+
+            if (! $from) {
+                $earliest = $rows->min('created_at');
+                $from = $earliest ? CarbonImmutable::parse($earliest)->startOfDay() : $to->subDays(29)->startOfDay();
+            }
+
+            $monthly = $from->diffInDays($to) > 95;
+            $buckets = [];
+
+            if ($monthly) {
+                $cursor = $from->startOfMonth();
+                $end = $to->startOfMonth();
+
+                while ($cursor->lessThanOrEqualTo($end)) {
+                    $key = $cursor->format('Y-m');
+                    $buckets[$key] = [
+                        'bucket' => $key,
+                        'label' => $cursor->format('M Y'),
+                        'views' => 0,
+                        'clicks' => 0,
+                        'visitors_set' => [],
+                    ];
+                    $cursor = $cursor->addMonth();
+                }
+            } else {
+                $cursor = $from->startOfDay();
+                $end = $to->startOfDay();
+
+                while ($cursor->lessThanOrEqualTo($end)) {
+                    $key = $cursor->format('Y-m-d');
+                    $buckets[$key] = [
+                        'bucket' => $key,
+                        'label' => $cursor->format('M j'),
+                        'views' => 0,
+                        'clicks' => 0,
+                        'visitors_set' => [],
+                    ];
+                    $cursor = $cursor->addDay();
+                }
+            }
+
+            foreach ($rows as $row) {
+                $dt = CarbonImmutable::parse($row->created_at);
+                $key = $monthly ? $dt->format('Y-m') : $dt->format('Y-m-d');
+
+                if (! isset($buckets[$key])) {
+                    continue;
+                }
+
+                if ($row->name === 'page_view') {
+                    $buckets[$key]['views']++;
+                    $vid = $row->visitor_id ?: $row->session_id;
+                    if ($vid) {
+                        $buckets[$key]['visitors_set'][$vid] = true;
+                    }
+                } elseif ($row->name === 'click') {
+                    $buckets[$key]['clicks']++;
+                }
+            }
+
+            return array_values(array_map(fn (array $b) => [
+                'bucket' => $b['bucket'],
+                'label' => $b['label'],
+                'views' => $b['views'],
+                'visitors' => count($b['visitors_set']),
+                'clicks' => $b['clicks'],
+            ], $buckets));
+        });
+    }
+
+    /**
+     * Where visitors came from (UTM source or external referrer host, normalized like GA4).
+     *
+     * @return list<array{key: string, label: string, color: string, visits: int, visitors: int, share: float}>
+     */
+    public function trafficSources(DateRange $range, int $limit = 8): array
+    {
+        return $this->remember('traffic_sources.'.$limit, $range, function () use ($range, $limit) {
+            $rows = $range->apply(
+                DB::table('analytics_events')
+                    ->where('name', 'page_view')
+                    ->select(['utm_source', 'referrer_host', 'visitor_id', 'session_id']),
+                'analytics_events.created_at'
+            )->get();
+
+            $grouped = [];
+            $totalVisits = 0;
+
+            foreach ($rows as $row) {
+                $classified = VisitorContext::classifySource($row->utm_source, $row->referrer_host);
+                $key = $classified['key'];
+
+                if (! isset($grouped[$key])) {
+                    $grouped[$key] = [
+                        'key' => $key,
+                        'label' => $classified['label'],
+                        'color' => $classified['color'],
+                        'visits' => 0,
+                        'visitors_set' => [],
+                    ];
+                }
+
+                $grouped[$key]['visits']++;
+                $totalVisits++;
+
+                $vid = $row->visitor_id ?: $row->session_id;
+                if ($vid) {
+                    $grouped[$key]['visitors_set'][$vid] = true;
+                }
+            }
+
+            usort($grouped, fn (array $a, array $b) => $b['visits'] <=> $a['visits']);
+
+            return array_values(array_map(fn (array $item) => [
+                'key' => $item['key'],
+                'label' => $item['label'],
+                'color' => $item['color'],
+                'visits' => $item['visits'],
+                'visitors' => count($item['visitors_set']),
+                'share' => $totalVisits > 0 ? round($item['visits'] / $totalVisits * 100, 1) : 0.0,
+            ], array_slice($grouped, 0, $limit)));
+        });
+    }
+
+    /**
+     * Most viewed storefront pages.
+     *
+     * @return list<array{path: string, views: int, visitors: int, share: float}>
+     */
+    public function topPages(DateRange $range, int $limit = 8): array
+    {
+        return $this->remember('top_pages.'.$limit, $range, function () use ($range, $limit) {
+            $rows = $range->apply(
+                DB::table('analytics_events')
+                    ->where('name', 'page_view')
+                    ->whereNotNull('path')
+                    ->groupBy('path')
+                    ->select([
+                        'path',
+                        DB::raw('COUNT(*) as views'),
+                        DB::raw('COUNT(DISTINCT COALESCE(visitor_id, session_id)) as visitors'),
+                    ])
+                    ->orderByDesc('views')
+                    ->limit($limit),
+                'analytics_events.created_at'
+            )->get();
+
+            $total = max(1, (int) $rows->sum('views'));
+
+            return $rows->map(fn ($row) => [
+                'path' => (string) $row->path,
+                'views' => (int) $row->views,
+                'visitors' => (int) $row->visitors,
+                'share' => round(((int) $row->views) / $total * 100, 1),
+            ])->values()->all();
+        });
+    }
+
+    /**
+     * Most clicked elements / links on the storefront.
+     *
+     * @return list<array{target: string, path: string, clicks: int}>
+     */
+    public function topClicks(DateRange $range, int $limit = 8): array
+    {
+        return $this->remember('top_clicks.'.$limit, $range, function () use ($range, $limit) {
+            $rows = $range->apply(
+                DB::table('analytics_events')
+                    ->where('name', 'click')
+                    ->whereNotNull('target')
+                    ->groupBy('target', 'path')
+                    ->select([
+                        'target',
+                        'path',
+                        DB::raw('COUNT(*) as clicks'),
+                    ])
+                    ->orderByDesc('clicks')
+                    ->limit($limit),
+                'analytics_events.created_at'
+            )->get();
+
+            return $rows->map(fn ($row) => [
+                'target' => (string) $row->target,
+                'path' => (string) ($row->path ?: '/'),
+                'clicks' => (int) $row->clicks,
+            ])->values()->all();
+        });
+    }
+
+    /**
+     * Device breakdown across Mobile, Desktop, and Tablet visitors.
+     *
+     * @return list<array{device: string, label: string, views: int, share: float}>
+     */
+    public function deviceBreakdown(DateRange $range): array
+    {
+        return $this->remember('device_breakdown', $range, function () use ($range) {
+            $rows = $range->apply(
+                DB::table('analytics_events')
+                    ->where('name', 'page_view')
+                    ->groupBy('device_type')
+                    ->select([
+                        DB::raw("COALESCE(device_type, 'desktop') as device_type"),
+                        DB::raw('COUNT(*) as views'),
+                    ]),
+                'analytics_events.created_at'
+            )->get()->keyBy('device_type');
+
+            $total = max(1, (int) $rows->sum('views'));
+            $devices = ['mobile', 'desktop', 'tablet'];
+
+            return array_map(function (string $device) use ($rows, $total) {
+                $views = (int) ($rows->get($device)->views ?? 0);
+
+                return [
+                    'device' => $device,
+                    'label' => __('naqsha.admin.analytics.device_'.$device),
+                    'views' => $views,
+                    'share' => round($views / $total * 100, 1),
+                ];
+            }, $devices);
+        });
+    }
+
+    /**
+     * @return array{page_views: int, clicks: int, unique_visitors: int, sessions: int, new_visitors: int, returning_visitors: int}
+     */
+    protected function rawTrafficCounts(DateRange $range): array
+    {
+        $rows = $range->apply(
+            DB::table('analytics_events')
+                ->whereIn('name', ['page_view', 'click'])
+                ->select(['name', 'visitor_id', 'session_id', 'is_returning']),
+            'analytics_events.created_at'
+        )->get();
+
+        $views = 0;
+        $clicks = 0;
+        $sessions = [];
+        $visitorReturning = [];
+
+        foreach ($rows as $row) {
+            if ($row->name === 'page_view') {
+                $views++;
+                if ($row->session_id) {
+                    $sessions[$row->session_id] = true;
+                }
+                $vid = $row->visitor_id ?: $row->session_id;
+                if ($vid) {
+                    $visitorReturning[$vid] = ($visitorReturning[$vid] ?? false) || (bool) $row->is_returning;
+                }
+            } elseif ($row->name === 'click') {
+                $clicks++;
+            }
+        }
+
+        $returning = 0;
+        $new = 0;
+        foreach ($visitorReturning as $isReturning) {
+            if ($isReturning) {
+                $returning++;
+            } else {
+                $new++;
+            }
+        }
+
+        return [
+            'page_views' => $views,
+            'clicks' => $clicks,
+            'unique_visitors' => count($visitorReturning),
+            'sessions' => count($sessions),
+            'new_visitors' => $new,
+            'returning_visitors' => $returning,
+        ];
+    }
+
+    protected function percentDelta(float|int $current, float|int $previous): ?float
+    {
+        if ($previous <= 0) {
+            return $current > 0 ? 100.0 : 0.0;
+        }
+
+        return round((($current - $previous) / $previous) * 100, 1);
     }
 }

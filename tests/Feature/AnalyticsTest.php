@@ -4,8 +4,11 @@ namespace Tests\Feature;
 
 use App\Enums\ProductType;
 use App\Enums\SelectionSource;
+use App\Filament\Pages\Analytics;
+use App\Models\AnalyticsEvent;
 use App\Models\DeliveryZone;
 use App\Models\Product;
+use App\Models\User;
 use App\Services\Analytics\AnalyticsQueries;
 use App\Services\Analytics\AnalyticsRecorder;
 use App\Services\Analytics\DateRange;
@@ -13,8 +16,12 @@ use App\Services\Inventory\InventoryService;
 use App\Services\Orders\CartLine;
 use App\Services\Orders\OrderPlacementService;
 use App\Services\Orders\OrderWorkflowService;
+use App\Support\Roles;
+use App\Support\VisitorContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
+use Livewire\Livewire;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class AnalyticsTest extends TestCase
@@ -175,5 +182,97 @@ class AnalyticsTest extends TestCase
         $zones = app(AnalyticsQueries::class)->ordersByZone(DateRange::make('last_30_days'));
 
         $this->assertSame(2, $zones->count());
+    }
+
+    public function test_storefront_visits_track_referrer_device_and_returning_visitors(): void
+    {
+        // First visit from Instagram on mobile
+        $this->withHeader('Referer', 'https://l.instagram.com/?u=https://saffiora.com')
+            ->withHeader('User-Agent', 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Mobile/15E148')
+            ->get('/')
+            ->assertOk()
+            ->assertCookie(VisitorContext::VISITOR_COOKIE);
+
+        // Returning visitor (first seen 2 days ago) from Google on desktop
+        $this->withCookie(VisitorContext::VISITOR_COOKIE, 'visitor-returning-1')
+            ->withCookie(VisitorContext::FIRST_SEEN_COOKIE, (string) now()->subDays(2)->timestamp)
+            ->withHeader('Referer', 'https://www.google.com/search?q=saffiora')
+            ->withHeader('User-Agent', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)')
+            ->get('/')
+            ->assertOk();
+
+        // Click beacon
+        $this->withCookie(VisitorContext::VISITOR_COOKIE, 'visitor-returning-1')
+            ->withCookie(VisitorContext::FIRST_SEEN_COOKIE, (string) now()->subDays(2)->timestamp)
+            ->post('/analytics/click', [
+                'target' => 'Damask Rose',
+                'path' => '/',
+                'href' => '/products/damask-rose',
+            ])
+            ->assertNoContent();
+
+        $queries = app(AnalyticsQueries::class);
+        $range = DateRange::make('last_7_days');
+
+        $overview = $queries->trafficOverview($range);
+        $this->assertSame(2, $overview['page_views']);
+        $this->assertSame(1, $overview['clicks']);
+        $this->assertSame(2, $overview['unique_visitors']);
+        $this->assertSame(1, $overview['new_visitors']);
+        $this->assertSame(1, $overview['returning_visitors']);
+        $this->assertSame(50.0, $overview['returning_rate']);
+
+        $sources = collect($queries->trafficSources($range))->pluck('label')->all();
+        $this->assertContains('Instagram', $sources);
+        $this->assertContains('Google', $sources);
+
+        $topClicks = $queries->topClicks($range);
+        $this->assertSame('Damask Rose', $topClicks[0]['target']);
+        $this->assertSame(1, $topClicks[0]['clicks']);
+    }
+
+    public function test_custom_and_past_year_date_ranges_filter_traffic_accurately(): void
+    {
+        AnalyticsEvent::create([
+            'name' => 'page_view',
+            'visitor_id' => 'v-old',
+            'session_id' => 's-old',
+            'path' => '/products/damask-rose',
+            'created_at' => now()->subMonths(6),
+            'updated_at' => now()->subMonths(6),
+        ]);
+
+        AnalyticsEvent::create([
+            'name' => 'page_view',
+            'visitor_id' => 'v-recent',
+            'session_id' => 's-recent',
+            'path' => '/',
+            'created_at' => now()->subDays(2),
+            'updated_at' => now()->subDays(2),
+        ]);
+
+        $queries = app(AnalyticsQueries::class);
+
+        $this->assertSame(1, $queries->trafficOverview(DateRange::make('last_7_days'))['page_views']);
+        $this->assertSame(2, $queries->trafficOverview(DateRange::make('last_year'))['page_views']);
+
+        $custom = DateRange::make(
+            'custom',
+            now()->subMonths(7)->toDateString(),
+            now()->subMonths(5)->toDateString(),
+        );
+        $this->assertSame(1, $queries->trafficOverview($custom)['page_views']);
+
+        Role::findOrCreate(Roles::ADMIN, 'web');
+        $admin = User::factory()->create(['is_active' => true])->syncRoles([Roles::ADMIN]);
+        $this->actingAs($admin);
+
+        Livewire::test(Analytics::class)
+            ->call('setRange', 'last_year')
+            ->assertSet('range', 'last_year')
+            ->call('setRange', 'custom')
+            ->set('customFrom', now()->subMonths(7)->toDateString())
+            ->set('customTo', now()->subMonths(5)->toDateString())
+            ->assertOk();
     }
 }

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\SitemapController;
+use App\Http\Controllers\WebAnalyticsController;
 use App\Livewire\Storefront\CanFiller;
 use App\Livewire\Storefront\CanPage;
 use App\Livewire\Storefront\CartPage;
@@ -42,6 +43,10 @@ Route::get('/cart/{line}/fill', CanFiller::class)->name('storefront.fill');
 Route::get('/cart', CartPage::class)->name('storefront.cart');
 Route::get('/checkout', CheckoutPage::class)->name('storefront.checkout');
 Route::get('/orders/{orderNumber}', OrderConfirmation::class)->name('storefront.confirmation');
+
+Route::post('/analytics/click', [WebAnalyticsController::class, 'click'])
+    ->middleware('throttle:120,1')
+    ->name('analytics.click');
 
 // Language switch: Arabic/RTL by default, English/LTR on request.
 Route::post('/locale', function (Request $request) {
