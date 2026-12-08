@@ -81,11 +81,29 @@ class FragranceCatalogSeeder extends Seeder
                 'notes' => ['top' => ['ياسمين', 'Jasmine'], 'heart' => ['مسك أبيض', 'White musk'], 'base' => ['عنبر', 'Amber']],
                 'ml' => 12, 'price' => 150000, 'categories' => ['oud'],
             ],
+            [
+                'name_ar' => 'زعفران مخملي', 'name_en' => 'Velvet Saffron',
+                'description_ar' => 'توقيع سافيورا الفاخر: خيوط الزعفران الملكي مع الورد المخملي وخشب الكشمير.',
+                'description_en' => 'Saffiora signature extrait: royal saffron threads layered over velvet rose and cashmere wood.',
+                'gender' => FragranceGender::Unisex, 'concentration' => FragranceConcentration::Parfum,
+                'notes' => ['top' => ['زعفران ملكي، برغموت', 'Royal saffron, Bergamot'], 'heart' => ['ورد مخملي، بخور', 'Velvet rose, Incense'], 'base' => ['خشب الكشمير، عنبر ذهبي', 'Cashmere wood, Golden amber']],
+                'ml' => 100, 'price' => 820000, 'categories' => ['women', 'men', 'oud'],
+            ],
+            [
+                'name_ar' => 'جلد منتصف الليل', 'name_en' => 'Midnight Leather',
+                'description_ar' => 'جلد فاخر مدخّن مع الهيل الأسود والتونكا، حضور قوي يدوم طوال الليل.',
+                'description_en' => 'Smoked luxury leather with black cardamom and tonka bean, crafted for lasting presence.',
+                'gender' => FragranceGender::Men, 'concentration' => FragranceConcentration::EauDeParfum,
+                'notes' => ['top' => ['هيل أسود، جوزة الطيب', 'Black cardamom, Nutmeg'], 'heart' => ['جلد فاخر، سوسن', 'Fine leather, Iris'], 'base' => ['تونكا، عود مدخّن، عنبر', 'Tonka bean, Smoked oud, Amber']],
+                'ml' => 100, 'price' => 640000, 'categories' => ['men', 'oud'],
+            ],
         ];
 
         foreach ($fragrances as $index => $fragrance) {
+            $slug = Str::slug($fragrance['name_en']);
+
             $product = Product::updateOrCreate(
-                ['slug' => Str::slug($fragrance['name_en'])],
+                ['slug' => $slug],
                 [
                     'name_ar' => $fragrance['name_ar'],
                     'name_en' => $fragrance['name_en'],
@@ -108,6 +126,13 @@ class FragranceCatalogSeeder extends Seeder
 
             if ($inventory->for($product)->current_stock === 0) {
                 $inventory->restock($product, 40, null, 'Starter stock');
+            }
+
+            $imagePath = database_path("seeders/assets/fragrances/{$slug}.jpg");
+            if (! app()->runningUnitTests() && ! $product->hasMedia('primary_image') && is_file($imagePath)) {
+                $product->addMedia($imagePath)
+                    ->preservingOriginal()
+                    ->toMediaCollection('primary_image', config('filesystems.media_disk', 'public'));
             }
         }
     }
