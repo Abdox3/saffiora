@@ -10,6 +10,7 @@ use App\Services\Analytics\AnalyticsRecorder;
 use App\Services\Inventory\InventoryService;
 use App\Services\Orders\Cart;
 use App\Support\Locale;
+use App\Support\Seo;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
@@ -229,8 +230,16 @@ class Home extends Component
     #[Title('')]
     public function render()
     {
+        $canonicalParams = array_filter([
+            'category' => $this->selectedCategory,
+            'for' => $this->gender,
+        ]);
+
         return view('livewire.storefront.home', [
             'brand' => Locale::brand(),
+        ])->layoutData([
+            'canonicalUrl' => route('storefront.home', $canonicalParams),
+            'jsonLd' => Seo::storeSchemas(),
         ]);
     }
 }

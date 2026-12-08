@@ -124,6 +124,8 @@ class CartPage extends Component
             'subtotal' => $cart->subtotal(),
             'discountTotal' => $cart->discountTotal(),
             'total' => $cart->total(),
+        ])->title(__('naqsha.cart.title'))->layoutData([
+            'robots' => 'noindex, nofollow',
         ]);
     }
 }

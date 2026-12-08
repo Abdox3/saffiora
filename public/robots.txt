@@ -1,2 +1,10 @@
 User-agent: *
-Disallow:
+Allow: /
+Disallow: /admin
+Disallow: /cart
+Disallow: /checkout
+Disallow: /orders
+Disallow: /api
+Disallow: /livewire
+
+Sitemap: https://saffiora.com/sitemap.xml

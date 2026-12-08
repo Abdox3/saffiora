@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\SitemapController;
 use App\Livewire\Storefront\CanFiller;
 use App\Livewire\Storefront\CanPage;
 use App\Livewire\Storefront\CartPage;
@@ -30,6 +31,8 @@ Route::get('/media/{path}', function (string $path) {
         'Cache-Control' => 'public, max-age=31536000, immutable',
     ]);
 })->where('path', '.*')->name('media.show');
+
+Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 
 Route::get('/', Home::class)->name('storefront.home');
 Route::get('/cans/{slug}', CanPage::class)->name('storefront.can');

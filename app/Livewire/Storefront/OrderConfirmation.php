@@ -192,6 +192,10 @@ class OrderConfirmation extends Component
 
     public function render()
     {
-        return view('livewire.storefront.order-confirmation');
+        return view('livewire.storefront.order-confirmation')
+            ->title($this->order->order_number)
+            ->layoutData([
+                'robots' => 'noindex, nofollow',
+            ]);
     }
 }

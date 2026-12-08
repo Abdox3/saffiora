@@ -366,6 +366,8 @@ class CanFiller extends Component
 
     public function render()
     {
-        return view('livewire.storefront.can-filler');
+        return view('livewire.storefront.can-filler')->layoutData([
+            'robots' => 'noindex, nofollow',
+        ]);
     }
 }

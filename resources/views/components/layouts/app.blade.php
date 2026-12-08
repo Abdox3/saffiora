@@ -1,7 +1,20 @@
 @php
      use App\Support\Locale;
+     use App\Support\Seo;
      $locale = Locale::current();
      $direction = Locale::direction();
+     $pageTitle = filled($title ?? null)
+         ? $title.' — '.Locale::brand()
+         : Locale::brand().' | '.__('naqsha.store.tagline');
+     $pageDescription = $metaDescription ?? Seo::defaultDescription();
+     $pageCanonical = $canonicalUrl ?? url()->current();
+     $pageRobots = $robots ?? 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+     $pageOgType = $ogType ?? 'website';
+     $pageOgImage = $ogImage ?? Seo::defaultImage();
+     $pageOgImageAlt = $ogImageAlt ?? Locale::brand();
+     $ogLocale = $locale === 'ar' ? 'ar_SY' : 'en_US';
+     $ogLocaleAlternate = $locale === 'ar' ? 'en_US' : 'ar_SY';
+     $schemas = $jsonLd ?? [];
  @endphp
 <!DOCTYPE html>
 <html lang="{{ $locale }}" dir="{{ $direction }}">
@@ -9,16 +22,54 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ filled($title ?? null) ? $title.' — '.Locale::brand() : Locale::brand().' | '.__('naqsha.store.tagline') }}</title>
-    <meta name="description" content="{{ \App\Support\ShamCash::isAvailable() ? __('naqsha.store.meta_description') : __('naqsha.store.meta_description_cod') }}">
+    <title>{{ $pageTitle }}</title>
+    <meta name="description" content="{{ $pageDescription }}">
+    <meta name="robots" content="{{ $pageRobots }}">
+    <meta name="theme-color" content="#12100E">
+    <link rel="canonical" href="{{ $pageCanonical }}">
+
+    {{-- Favicons & App Icons --}}
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/saffiora.svg') }}">
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+    <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}">
+
+    {{-- Open Graph / Social Sharing --}}
+    <meta property="og:site_name" content="{{ Locale::brand() }}">
+    <meta property="og:type" content="{{ $pageOgType }}">
+    <meta property="og:title" content="{{ $pageTitle }}">
+    <meta property="og:description" content="{{ $pageDescription }}">
+    <meta property="og:url" content="{{ $pageCanonical }}">
+    <meta property="og:locale" content="{{ $ogLocale }}">
+    <meta property="og:locale:alternate" content="{{ $ogLocaleAlternate }}">
+    <meta property="og:image" content="{{ $pageOgImage }}">
+    <meta property="og:image:alt" content="{{ $pageOgImageAlt }}">
+    @if (! empty($productMeta))
+        <meta property="product:price:amount" content="{{ $productMeta['price'] }}">
+        <meta property="product:price:currency" content="{{ $productMeta['currency'] }}">
+        <meta property="product:availability" content="{{ $productMeta['availability'] }}">
+        <meta property="product:brand" content="{{ $productMeta['brand'] }}">
+    @endif
+
+    {{-- Twitter / X Card --}}
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $pageTitle }}">
+    <meta name="twitter:description" content="{{ $pageDescription }}">
+    <meta name="twitter:image" content="{{ $pageOgImage }}">
+
+    {{-- Structured Data (JSON-LD) --}}
+    @foreach ($schemas as $schema)
+        <script type="application/ld+json">{!! json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
+    @endforeach
 
     {{-- Luxury Google Fonts: Alexandria & Plus Jakarta Sans --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    @if (request()->routeIs('storefront.checkout'))
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    @endif
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen flex flex-col bg-[#faf8f5] text-stone-900 selection:bg-amber-100 selection:text-stone-900">

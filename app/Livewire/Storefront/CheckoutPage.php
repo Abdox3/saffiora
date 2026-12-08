@@ -217,6 +217,8 @@ class CheckoutPage extends Component
             'subtotal' => $cart->subtotal(),
             'discountTotal' => $cart->discountTotal(),
             'paymentMethods' => PaymentMethod::available(),
+        ])->title(__('naqsha.checkout.title'))->layoutData([
+            'robots' => 'noindex, nofollow',
         ]);
     }
 }

@@ -8,6 +8,7 @@ use App\Services\Analytics\AnalyticsRecorder;
 use App\Services\Catalog\SetAvailability;
 use App\Services\Inventory\InventoryService;
 use App\Services\Orders\Cart;
+use App\Support\Seo;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -138,6 +139,14 @@ class CanPage extends Component
 
     public function render()
     {
-        return view('livewire.storefront.can-page');
+        $canonicalUrl = route('storefront.can', ['slug' => $this->can->slug]);
+
+        return view('livewire.storefront.can-page')
+            ->title($this->can->name)
+            ->layoutData(Seo::productLayoutData(
+                product: $this->can,
+                canonicalUrl: $canonicalUrl,
+                inStock: $this->available > 0,
+            ));
     }
 }

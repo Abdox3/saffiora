@@ -10,6 +10,7 @@ use App\Services\Analytics\AnalyticsRecorder;
 use App\Services\Inventory\InventoryService;
 use App\Services\Orders\Cart;
 use App\Support\Locale;
+use App\Support\Seo;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -251,6 +252,14 @@ class ProductPage extends Component
 
     public function render()
     {
-        return view('livewire.storefront.product-page')->title($this->product->name);
+        $canonicalUrl = route('storefront.product', ['slug' => $this->product->slug]);
+
+        return view('livewire.storefront.product-page')
+            ->title($this->product->name)
+            ->layoutData(Seo::productLayoutData(
+                product: $this->product,
+                canonicalUrl: $canonicalUrl,
+                inStock: $this->available > 0,
+            ));
     }
 }
