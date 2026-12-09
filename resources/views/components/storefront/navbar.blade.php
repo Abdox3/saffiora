@@ -6,17 +6,10 @@
 
 <header class="sticky top-0 z-40 border-b border-stone-200/80 bg-white/95 shadow-xs backdrop-blur-md transition-all">
     <nav class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-        {{-- Brand Logo & Name --}}
-        <a href="{{ route('storefront.home') }}" class="group flex items-center gap-2.5 transition">
-            <img src="{{ asset('images/saffiora.svg') }}" alt="{{ Locale::brand() }}" class="h-10 w-10 shrink-0 object-contain transition duration-300 group-hover:scale-105" />
-            <div class="flex flex-col">
-                <span class="text-2xl font-black tracking-tight text-stone-950 transition font-sans group-hover:text-amber-700">
-                    {{ Locale::brand() }}
-                </span>
-                <span class="hidden text-[10px] font-semibold leading-tight text-amber-700/90 sm:block tracking-wide">
-                    {{ __('naqsha.store.tagline') }}
-                </span>
-            </div>
+        {{-- Brand Logo --}}
+        <a href="{{ route('storefront.home') }}" class="group flex items-center gap-3 transition" aria-label="{{ Locale::brand() }}">
+            <img src="{{ asset('images/brand/logo_h_black.svg') }}" alt="{{ Locale::brand() }}" class="h-10 sm:h-11 w-auto shrink-0 object-contain transition duration-300 group-hover:opacity-80" />
+            <span class="sr-only">{{ Locale::brand() }}</span>
         </a>
 
         {{-- Desktop Navigation Links (Laverne / Golden Scent Style) --}}

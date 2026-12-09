@@ -34,7 +34,10 @@ class AdminPanelProvider extends PanelProvider
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->login()
             ->brandName(config('naqsha.brand.name_ar'))
-            ->favicon(asset('images/saffiora.svg'))
+            ->brandLogo(asset('images/brand/logo_h_black.svg'))
+            ->darkModeBrandLogo(asset('images/brand/logo_h_white.svg'))
+            ->brandLogoHeight('2.25rem')
+            ->favicon(asset('images/brand/favicon.svg'))
             // Cairo carries Arabic well and still looks right for the Latin fallback.
             ->font('Cairo')
             ->colors([

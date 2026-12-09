@@ -29,7 +29,7 @@
     <link rel="canonical" href="{{ $pageCanonical }}">
 
     {{-- Favicons & App Icons --}}
-    <link rel="icon" type="image/svg+xml" href="{{ asset('images/saffiora.svg') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/brand/favicon.svg') }}">
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}">
 
@@ -160,8 +160,8 @@
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-3 gap-8">
             <div class="space-y-4 md:col-span-1">
                 <div class="flex items-center gap-2.5">
-                    <img src="{{ asset('images/saffiora.svg') }}" alt="{{ Locale::brand() }}" class="h-10 w-10 shrink-0 object-contain" />
-                    <span class="text-xl font-bold tracking-tight text-white font-sans">{{ Locale::brand() }}</span>
+                    <img src="{{ asset('images/brand/logo_h_white.svg') }}" alt="{{ Locale::brand() }}" class="h-11 w-auto shrink-0 object-contain" />
+                    <span class="sr-only">{{ Locale::brand() }}</span>
                 </div>
                 <p class="text-xs text-stone-400 leading-relaxed">
                     {{ __('naqsha.store.about') }}

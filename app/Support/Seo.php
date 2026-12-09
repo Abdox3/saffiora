@@ -50,7 +50,7 @@ final class Seo
                 Locale::brand('en'),
             ]))),
             'url' => $homeUrl,
-            'logo' => asset('images/saffiora.svg'),
+            'logo' => asset('images/brand/logo_h_black.svg'),
             'image' => self::defaultImage(),
             'description' => self::defaultDescription(),
             'address' => [
