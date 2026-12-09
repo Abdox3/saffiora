@@ -73,7 +73,7 @@
     </style>
 </head>
 <body class="relative min-h-screen overflow-x-hidden bg-[#0B0A09] text-stone-100 antialiased selection:bg-amber-400/20 selection:text-amber-200"
-      style="font-family: {{ $locale === 'ar' ? "'Alexandria', sans-serif" : "'Plus Jakarta Sans', sans-serif" }};">
+      style="background-color: #0B0A09; color: #f5f5f4; font-family: {{ $locale === 'ar' ? "'Alexandria', sans-serif" : "'Plus Jakarta Sans', sans-serif" }};">
 
     {{-- Ambient Haute-Parfumerie Radial Glow & Subtle Grain --}}
     <div class="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">

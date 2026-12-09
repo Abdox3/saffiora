@@ -32,12 +32,14 @@
 }
 
 /* Logical properties keep every layout correct in both RTL and LTR without per-side overrides. */
-html {
-    scroll-behavior: smooth;
-}
+@layer base {
+    html {
+        scroll-behavior: smooth;
+    }
 
-body {
-    @apply bg-[#faf8f5] text-stone-900 antialiased font-sans selection:bg-amber-200 selection:text-stone-900;
+    body {
+        @apply bg-[#faf8f5] text-stone-900 antialiased font-sans selection:bg-amber-200 selection:text-stone-900;
+    }
 }
 
 /* Numerals stay Latin in both locales so prices and phone numbers read the same way. */
