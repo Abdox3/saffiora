@@ -92,4 +92,20 @@ return [
         'cache_ttl_minutes' => (int) env('NAQSHA_ANALYTICS_CACHE_TTL', 60),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Coming Soon Gate
+    |--------------------------------------------------------------------------
+    |
+    | Enabled automatically in production so visitors see the launch teaser
+    | while local development and tests access the full storefront freely.
+    | Set NAQSHA_COMING_SOON=false in production when ready to launch.
+    |
+    */
+
+    'coming_soon' => filter_var(
+        env('NAQSHA_COMING_SOON', env('APP_ENV') === 'production'),
+        FILTER_VALIDATE_BOOLEAN,
+    ),
+
 ];

@@ -34,6 +34,7 @@ Route::get('/media/{path}', function (string $path) {
 })->where('path', '.*')->name('media.show');
 
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
+Route::view('/coming-soon', 'storefront.coming-soon')->name('storefront.coming-soon');
 
 Route::get('/', Home::class)->name('storefront.home');
 Route::get('/cans/{slug}', CanPage::class)->name('storefront.can');

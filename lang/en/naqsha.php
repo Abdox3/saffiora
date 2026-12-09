@@ -683,6 +683,17 @@ return [
         'choose_options' => 'Choose options',
     ],
 
+    'coming_soon' => [
+        'badge' => 'Coming Soon',
+        'location' => 'Aleppo · Syria',
+        'headline' => 'A scent crafted in silence… arriving soon',
+        'body' => 'We are preparing Saffiora’s curated luxury fragrance collection, arriving soon with an experience worthy of your taste.',
+        'pillar_1' => 'Curated Fine Fragrances',
+        'pillar_2' => 'Fast Aleppo Delivery',
+        'pillar_3' => 'Signature Presentation',
+        'whatsapp_cta' => 'Message us on WhatsApp',
+    ],
+
     'filament' => [
         'specifications' => 'Specifications',
         'length' => 'Length',

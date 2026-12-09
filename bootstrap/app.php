@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\SetApiLocale;
 use App\Http\Middleware\SetLocale;
+use App\Http\Middleware\ShowComingSoonInProduction;
 use App\Http\Middleware\TrackStorefrontVisit;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -21,6 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             SetLocale::class,
             TrackStorefrontVisit::class,
+            ShowComingSoonInProduction::class,
         ]);
 
         $middleware->api(append: [
