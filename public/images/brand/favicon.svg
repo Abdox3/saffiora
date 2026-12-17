@@ -1,13 +1,8 @@
-<svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="120 45 261 411" width="261" height="411">
+<svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="45 45 411 411" width="512" height="512">
   <defs>
     <style>
       .cls-1 {
-        fill: #191919;
-      }
-      @media (prefers-color-scheme: dark) {
-        .cls-1 {
-          fill: #efefef;
-        }
+        fill: #000000;
       }
     </style>
   </defs>
