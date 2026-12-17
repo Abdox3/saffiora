@@ -128,7 +128,6 @@
                     </div>
                     <div>
                         <h4 class="text-xs font-bold text-white uppercase tracking-wider">{{ __('naqsha.store.features.delivery_title') }}</h4>
-                        <p class="text-[11px] text-stone-400 mt-0.5">{{ __('naqsha.store.features.delivery_body') }}</p>
                     </div>
                 </div>
 

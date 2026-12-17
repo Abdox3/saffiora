@@ -673,7 +673,6 @@ return [
             'curated_title' => 'تشكيلة مختارة',
             'curated_body' => 'عطور منتقاة بعناية لكل ذوق',
             'delivery_title' => 'توصيل في حلب',
-            'delivery_body' => 'أو استلم طلبك من المتجر',
             'cash_title' => 'الدفع عند الاستلام',
             'cash_body' => 'ادفع للمندوب عند وصول طلبك',
             'sham_title' => 'شام كاش',

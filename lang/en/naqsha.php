@@ -673,7 +673,6 @@ return [
             'curated_title' => 'A curated selection',
             'curated_body' => 'Fragrances chosen for every taste',
             'delivery_title' => 'Delivery in Aleppo',
-            'delivery_body' => 'Or collect from the shop',
             'cash_title' => 'Cash on delivery',
             'cash_body' => 'Pay the courier when it arrives',
             'sham_title' => 'Sham Cash',
