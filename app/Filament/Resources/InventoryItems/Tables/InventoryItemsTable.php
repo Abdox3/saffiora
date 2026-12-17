@@ -30,6 +30,7 @@ class InventoryItemsTable
                     ->searchable(['name_ar', 'name_en'], isIndividual: false)
                     ->sortable(),
                 TextColumn::make('product.type')
+                    ->label(__('naqsha.fields.type'))
                     ->badge()
                     ->formatStateUsing(fn (ProductType $state) => $state->label()),
                 TextColumn::make('current_stock')
@@ -59,6 +60,7 @@ class InventoryItemsTable
                     ->money(config('naqsha.currency.code'))
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('last_restocked_at')
+                    ->label(__('naqsha.admin.inventory.last_restocked_at'))
                     ->since()
                     ->placeholder('—'),
             ])
@@ -129,7 +131,11 @@ class InventoryItemsTable
             ->color('danger')
             ->visible(fn () => self::canManage())
             ->schema([
-                TextInput::make('quantity')->numeric()->minValue(1)->required(),
+                TextInput::make('quantity')
+                    ->label(__('naqsha.common.quantity'))
+                    ->numeric()
+                    ->minValue(1)
+                    ->required(),
                 Textarea::make('note')->label(__('naqsha.admin.inventory.movement_note'))->rows(2)->required(),
             ])
             ->action(function (InventoryItem $record, array $data) {

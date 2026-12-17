@@ -384,6 +384,9 @@ return [
             'cancel_reason' => 'سبب الإلغاء',
             'cancelled_success' => 'تم إلغاء الطلب وتحرير المخزون',
             'advance_status' => 'تغيير الحالة',
+            'payment_verified_at' => 'تاريخ تأكيد الدفع',
+            'payment_verified_by' => 'تم التأكيد بواسطة',
+            'stock_committed_at' => 'تاريخ خصم المخزون',
         ],
         'inventory' => [
             'label' => 'مخزون',
@@ -399,7 +402,10 @@ return [
             'record_damage' => 'تسجيل تلف',
             'movement_note' => 'ملاحظة',
             'low_stock_alert' => 'أصناف تحت حد إعادة الطلب: :count',
+            'no_low_stock' => 'لا توجد أصناف تحت حد إعادة الطلب',
+            'last_restocked_at' => 'آخر توريد',
             'movements' => 'حركات المخزون',
+            'no_movements' => 'لا توجد حركات مخزون بعد',
         ],
         'analytics' => [
             'title' => 'لوحة التحليلات',
@@ -490,6 +496,7 @@ return [
         'min_order_qty' => 'الحد الأدنى للطلب',
         'sort_order' => 'الترتيب',
         'is_active' => 'مفعّل',
+        'is_approved' => 'معتمد',
         'max_hospitality_items' => 'أقصى عدد أصناف داخل العلبة',
         'material_ar' => 'الخامة (عربي)',
         'material_en' => 'الخامة (إنجليزي)',

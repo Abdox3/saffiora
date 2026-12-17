@@ -88,10 +88,16 @@ class OrdersTable
                     ->sortable(),
             ])
             ->filters([
-                SelectFilter::make('status')->options(OrderStatus::options()),
+                SelectFilter::make('status')
+                    ->label(__('naqsha.admin.orders.state'))
+                    ->options(OrderStatus::options()),
                 SelectFilter::make('fulfillment_type')->options(FulfillmentType::options())->label(__('naqsha.fulfillment.type')),
-                SelectFilter::make('payment_status')->options(PaymentStatus::options()),
-                SelectFilter::make('payment_method')->options(PaymentMethod::options()),
+                SelectFilter::make('payment_status')
+                    ->label(__('naqsha.admin.orders.payment_state'))
+                    ->options(PaymentStatus::options()),
+                SelectFilter::make('payment_method')
+                    ->label(__('naqsha.checkout.payment'))
+                    ->options(PaymentMethod::options()),
                 SelectFilter::make('delivery_zone_id')
                     ->label(__('naqsha.checkout.zone'))
                     ->relationship('deliveryZone', 'area_name_ar'),

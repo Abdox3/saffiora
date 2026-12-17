@@ -24,9 +24,16 @@ class StockMovementsRelationManager extends RelationManager
     {
         return $table
             ->defaultSort('created_at', 'desc')
+            ->modelLabel(__('naqsha.admin.inventory.movements'))
+            ->pluralModelLabel(__('naqsha.admin.inventory.movements'))
+            ->emptyStateHeading(__('naqsha.admin.inventory.no_movements'))
             ->columns([
-                TextColumn::make('created_at')->dateTime()->sortable(),
+                TextColumn::make('created_at')
+                    ->label(__('naqsha.fields.created_at'))
+                    ->dateTime()
+                    ->sortable(),
                 TextColumn::make('type')
+                    ->label(__('naqsha.fields.type'))
                     ->badge()
                     ->formatStateUsing(fn (StockMovementType $state) => $state->label())
                     ->color(fn (StockMovementType $state) => match ($state) {
@@ -36,14 +43,24 @@ class StockMovementsRelationManager extends RelationManager
                         default => 'gray',
                     }),
                 TextColumn::make('quantity')
+                    ->label(__('naqsha.common.quantity'))
                     ->alignCenter()
                     ->color(fn (StockMovement $record) => $record->quantity < 0 ? 'danger' : 'success'),
-                TextColumn::make('order.order_number')->placeholder('—'),
-                TextColumn::make('user.name')->placeholder('—'),
-                TextColumn::make('note')->placeholder('—')->wrap(),
+                TextColumn::make('order.order_number')
+                    ->label(__('naqsha.admin.orders.number'))
+                    ->placeholder('—'),
+                TextColumn::make('user.name')
+                    ->label(__('naqsha.admin.users.label'))
+                    ->placeholder('—'),
+                TextColumn::make('note')
+                    ->label(__('naqsha.admin.inventory.movement_note'))
+                    ->placeholder('—')
+                    ->wrap(),
             ])
             ->filters([
-                SelectFilter::make('type')->options(StockMovementType::options()),
+                SelectFilter::make('type')
+                    ->label(__('naqsha.fields.type'))
+                    ->options(StockMovementType::options()),
             ])
             ->headerActions([])
             ->recordActions([])

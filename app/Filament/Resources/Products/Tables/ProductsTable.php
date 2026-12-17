@@ -93,13 +93,16 @@ class ProductsTable
                     ->boolean(),
             ])
             ->filters([
-                SelectFilter::make('type')->options(ProductType::options()),
+                SelectFilter::make('type')
+                    ->label(__('naqsha.fields.type'))
+                    ->options(ProductType::options()),
                 SelectFilter::make('categories')
                     ->relationship('categories', 'name_ar')
                     ->label(__('naqsha.admin.categories.plural'))
                     ->preload()
                     ->multiple(),
-                TernaryFilter::make('is_active'),
+                TernaryFilter::make('is_active')
+                    ->label(__('naqsha.fields.is_active')),
             ])
             ->recordActions([
                 EditAction::make(),

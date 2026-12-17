@@ -384,6 +384,9 @@ return [
             'cancel_reason' => 'Cancellation reason',
             'cancelled_success' => 'Order cancelled and stock released',
             'advance_status' => 'Change status',
+            'payment_verified_at' => 'Payment verified at',
+            'payment_verified_by' => 'Verified by',
+            'stock_committed_at' => 'Stock committed at',
         ],
         'inventory' => [
             'label' => 'Inventory item',
@@ -399,7 +402,10 @@ return [
             'record_damage' => 'Record damage',
             'movement_note' => 'Note',
             'low_stock_alert' => 'Items below reorder threshold: :count',
+            'no_low_stock' => 'No items below reorder threshold',
+            'last_restocked_at' => 'Last restocked',
             'movements' => 'Stock movements',
+            'no_movements' => 'No stock movements yet',
         ],
         'analytics' => [
             'title' => 'Analytics dashboard',
@@ -490,6 +496,7 @@ return [
         'min_order_qty' => 'Minimum order quantity',
         'sort_order' => 'Sort order',
         'is_active' => 'Active',
+        'is_approved' => 'Approved',
         'max_hospitality_items' => 'Maximum items in the can',
         'material_ar' => 'Material (Arabic)',
         'material_en' => 'Material (English)',

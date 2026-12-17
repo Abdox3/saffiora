@@ -54,10 +54,22 @@ class ReviewResource extends Resource
                 Section::make(__('naqsha.reviews.title'))
                     ->columnSpanFull()
                     ->schema([
-                        TextInput::make('customer_name')->disabled(),
-                        TextInput::make('rating')->numeric()->minValue(1)->maxValue(5)->required(),
-                        Toggle::make('is_approved')->default(true),
-                        Textarea::make('comment')->rows(4)->columnSpanFull(),
+                        TextInput::make('customer_name')
+                            ->label(__('naqsha.admin.orders.customer'))
+                            ->disabled(),
+                        TextInput::make('rating')
+                            ->label(__('naqsha.reviews.rating'))
+                            ->numeric()
+                            ->minValue(1)
+                            ->maxValue(5)
+                            ->required(),
+                        Toggle::make('is_approved')
+                            ->label(__('naqsha.fields.is_approved'))
+                            ->default(true),
+                        Textarea::make('comment')
+                            ->label(__('naqsha.reviews.comment'))
+                            ->rows(4)
+                            ->columnSpanFull(),
                     ]),
             ]);
     }
@@ -88,6 +100,7 @@ class ReviewResource extends Resource
                     ->limit(50)
                     ->placeholder('—'),
                 IconColumn::make('is_approved')
+                    ->label(__('naqsha.fields.is_approved'))
                     ->boolean()
                     ->sortable(),
                 TextColumn::make('created_at')

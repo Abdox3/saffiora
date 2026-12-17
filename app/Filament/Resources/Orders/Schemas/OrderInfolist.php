@@ -23,7 +23,9 @@ class OrderInfolist
                     ->columnSpanFull()
                     ->schema([
                         Grid::make(3)->schema([
-                            TextEntry::make('order_number')->copyable(),
+                            TextEntry::make('order_number')
+                                ->label(__('naqsha.admin.orders.number'))
+                                ->copyable(),
                             TextEntry::make('customer_name')->label(__('naqsha.checkout.name')),
                             TextEntry::make('customer_phone')
                                 ->label(__('naqsha.checkout.phone'))
@@ -44,7 +46,9 @@ class OrderInfolist
                                 ->label(__('naqsha.checkout.zone'))
                                 ->placeholder('—')
                                 ->visible(fn (Order $record) => $record->isDelivery()),
-                            TextEntry::make('created_at')->dateTime(),
+                            TextEntry::make('created_at')
+                                ->label(__('naqsha.fields.created_at'))
+                                ->dateTime(),
                         ]),
                         TextEntry::make('address_line')
                             ->label(__('naqsha.checkout.address'))
@@ -80,23 +84,36 @@ class OrderInfolist
                     ->schema([
                         Grid::make(4)->schema([
                             TextEntry::make('status')
+                                ->label(__('naqsha.admin.orders.state'))
                                 ->badge()
                                 ->formatStateUsing(fn (OrderStatus $state) => $state->label())
                                 ->color(fn (OrderStatus $state) => $state->color()),
                             TextEntry::make('payment_method')
+                                ->label(__('naqsha.checkout.payment'))
                                 ->formatStateUsing(fn (PaymentMethod $state) => $state->label()),
                             TextEntry::make('payment_status')
+                                ->label(__('naqsha.admin.orders.payment_state'))
                                 ->badge()
                                 ->formatStateUsing(fn (PaymentStatus $state) => $state->label())
                                 ->color(fn (PaymentStatus $state) => $state->color()),
-                            TextEntry::make('payment_reference')->placeholder('—'),
-                            TextEntry::make('payment_verified_at')->dateTime()->placeholder('—'),
-                            TextEntry::make('paymentVerifier.name')->placeholder('—'),
+                            TextEntry::make('payment_reference')
+                                ->label(__('naqsha.checkout.payment_reference'))
+                                ->placeholder('—'),
+                            TextEntry::make('payment_verified_at')
+                                ->label(__('naqsha.admin.orders.payment_verified_at'))
+                                ->dateTime()
+                                ->placeholder('—'),
+                            TextEntry::make('paymentVerifier.name')
+                                ->label(__('naqsha.admin.orders.payment_verified_by'))
+                                ->placeholder('—'),
                             TextEntry::make('reservation_expires_at')
                                 ->label(__('naqsha.checkout.reservation_note', ['hours' => config('naqsha.inventory.reservation_hours')]))
                                 ->dateTime()
                                 ->placeholder('—'),
-                            TextEntry::make('stock_committed_at')->dateTime()->placeholder('—'),
+                            TextEntry::make('stock_committed_at')
+                                ->label(__('naqsha.admin.orders.stock_committed_at'))
+                                ->dateTime()
+                                ->placeholder('—'),
                         ]),
                         TextEntry::make('rejection_reason')
                             ->label(__('naqsha.admin.orders.reject_reason'))
