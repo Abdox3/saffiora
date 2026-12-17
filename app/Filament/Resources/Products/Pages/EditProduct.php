@@ -26,13 +26,25 @@ class EditProduct extends EditRecord
     protected function afterSave(): void
     {
         $state = $this->form->getRawState();
+        $item = app(InventoryService::class)->for($this->getRecord());
+        $dirty = false;
+
         if (isset($state['stock_quantity']) && is_numeric($state['stock_quantity'])) {
-            $item = app(InventoryService::class)->for($this->getRecord());
             $newQty = max(0, (int) $state['stock_quantity']);
             if ($item->current_stock !== $newQty) {
                 $item->current_stock = $newQty;
-                $item->save();
+                $dirty = true;
             }
+        }
+
+        $newCost = max(0, round((float) ($this->getRecord()->cost_price ?? 0), 2));
+        if (round((float) $item->unit_cost, 2) !== $newCost) {
+            $item->unit_cost = $newCost;
+            $dirty = true;
+        }
+
+        if ($dirty) {
+            $item->save();
         }
     }
 }

@@ -125,6 +125,10 @@ class OrderPlacementService
     {
         $product->loadMissing('inventory');
 
+        $customFields = (array) ($extra['custom_fields'] ?? []);
+        $unitPrice = $product->unitPriceWithOptions($customFields);
+        $unitCost = $product->unitCostWithOptions($customFields);
+
         return $order->items()->create(array_merge([
             'product_id' => $product->id,
             'product_type' => $product->type,
@@ -132,9 +136,9 @@ class OrderPlacementService
             'product_name_ar' => $product->name_ar,
             'product_name_en' => $product->name_en,
             'quantity' => $quantity,
-            'unit_price' => $product->price,
-            'unit_cost' => $product->inventory?->unit_cost ?? 0,
-            'line_total' => round((float) $product->price * $quantity - (float) ($extra['discount_amount'] ?? 0), 2),
+            'unit_price' => $unitPrice,
+            'unit_cost' => $unitCost,
+            'line_total' => round($unitPrice * $quantity - (float) ($extra['discount_amount'] ?? 0), 2),
         ], $extra));
     }
 

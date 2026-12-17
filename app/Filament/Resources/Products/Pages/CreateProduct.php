@@ -18,7 +18,9 @@ class CreateProduct extends CreateRecord
         $state = $this->form->getRawState();
         if (isset($state['stock_quantity']) && is_numeric($state['stock_quantity'])) {
             $item->current_stock = max(0, (int) $state['stock_quantity']);
-            $item->save();
         }
+
+        $item->unit_cost = max(0, round((float) ($this->record->cost_price ?? 0), 2));
+        $item->save();
     }
 }

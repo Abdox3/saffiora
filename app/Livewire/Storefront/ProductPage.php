@@ -183,9 +183,15 @@ class ProductPage extends Component
     }
 
     #[Computed]
+    public function unitPrice(): float
+    {
+        return $this->product->unitPriceWithOptions($this->chosenOptions);
+    }
+
+    #[Computed]
     public function subtotal(): float
     {
-        return round((float) $this->product->price * $this->quantity, 2);
+        return round($this->unitPrice * $this->quantity, 2);
     }
 
     public function incrementQuantity(): void

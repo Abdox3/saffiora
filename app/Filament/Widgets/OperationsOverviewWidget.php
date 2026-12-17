@@ -18,7 +18,10 @@ class OperationsOverviewWidget extends StatsOverviewWidget
 
     protected function getStats(): array
     {
-        $metrics = app(AnalyticsQueries::class)->averages(DateRange::make('last_30_days'));
+        $range = DateRange::make('last_30_days');
+        $queries = app(AnalyticsQueries::class);
+        $metrics = $queries->averages($range);
+        $margin = $queries->grossMargin($range);
         $awaiting = Order::where('payment_status', PaymentStatus::Pending)->count();
 
         return [
@@ -27,10 +30,16 @@ class OperationsOverviewWidget extends StatsOverviewWidget
                 ->color('primary'),
             Stat::make(__('naqsha.admin.analytics.revenue'), $this->money($metrics['revenue']))
                 ->description(__('naqsha.admin.analytics.last_30_days'))
-                ->color('success'),
-            Stat::make(__('naqsha.admin.analytics.aov'), $this->money($metrics['aov']))
-                ->description(__('naqsha.admin.analytics.avg_items_per_can').': '.$metrics['avg_items_per_can'])
                 ->color('info'),
+            Stat::make(__('naqsha.admin.analytics.profit'), $this->money($margin['margin']))
+                ->description(__('naqsha.admin.analytics.profit_margin_desc', [
+                    'cost' => $this->money($margin['cogs']),
+                    'percent' => $margin['margin_percent'],
+                ]))
+                ->color($margin['margin'] >= 0 ? 'success' : 'danger'),
+            Stat::make(__('naqsha.admin.analytics.aov'), $this->money($metrics['aov']))
+                ->description(__('naqsha.admin.analytics.last_30_days'))
+                ->color('gray'),
             Stat::make(__('naqsha.order_status.pending_payment'), number_format($awaiting))
                 ->description(__('naqsha.admin.orders.verify_payment'))
                 ->color($awaiting > 0 ? 'warning' : 'gray'),

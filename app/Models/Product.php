@@ -37,6 +37,7 @@ class Product extends Model implements HasMedia
             'concentration' => FragranceConcentration::class,
             'notes' => 'array',
             'price' => 'decimal:2',
+            'cost_price' => 'decimal:2',
             'is_active' => 'boolean',
             'is_unlimited_stock' => 'boolean',
             'show_stock_left' => 'boolean',
@@ -278,9 +279,9 @@ class Product extends Model implements HasMedia
 
     /**
      * The product's choices (a colour, a size…), cleaned of blank labels and empty options.
-     * Choices do not change the price.
+     * Each option value may optionally adjust the selling price (price_delta) and cost (cost_delta).
      *
-     * @return list<array{name_ar: string, name_en: string, values: list<array{value_ar: string, value_en: string}>}>
+     * @return list<array{name_ar: string, name_en: string, values: list<array{value_ar: string, value_en: string, price_delta: float, cost_delta: float}>}>
      */
     public function optionGroups(): array
     {
@@ -292,6 +293,8 @@ class Product extends Model implements HasMedia
                     ->map(fn (array $value): array => [
                         'value_ar' => trim((string) ($value['value_ar'] ?? '')),
                         'value_en' => trim((string) ($value['value_en'] ?? '')),
+                        'price_delta' => round((float) ($value['price_delta'] ?? 0), 2),
+                        'cost_delta' => round((float) ($value['cost_delta'] ?? 0), 2),
                     ])
                     ->filter(fn (array $value) => $value['value_ar'] !== '' || $value['value_en'] !== '')
                     ->values()
@@ -300,6 +303,120 @@ class Product extends Model implements HasMedia
             ->filter(fn (array $option) => ($option['name_ar'] !== '' || $option['name_en'] !== '') && $option['values'] !== [])
             ->values()
             ->all();
+    }
+
+    /**
+     * Base unit cost for this product, falling back to inventory unit_cost when cost_price is unset.
+     */
+    public function baseCost(): float
+    {
+        if ($this->cost_price !== null && (float) $this->cost_price > 0) {
+            return round((float) $this->cost_price, 2);
+        }
+
+        if ($this->relationLoaded('inventory')) {
+            return round((float) ($this->inventory?->unit_cost ?? 0), 2);
+        }
+
+        return round((float) ($this->inventory()->value('unit_cost') ?? 0), 2);
+    }
+
+    /**
+     * Resolve total selling-price and cost adjustments for a set of selected option labels.
+     *
+     * @param  array<string, mixed>  $customFields
+     * @return array{price_delta: float, cost_delta: float}
+     */
+    public function resolveOptionAdjustments(array $customFields = []): array
+    {
+        if ($customFields === [] || ! $this->hasOptions()) {
+            return ['price_delta' => 0.0, 'cost_delta' => 0.0];
+        }
+
+        $normalizedFields = [];
+        foreach ($customFields as $key => $val) {
+            if (! is_string($key) || (! is_string($val) && ! is_numeric($val))) {
+                continue;
+            }
+            $normalizedFields[mb_strtolower(trim($key))] = mb_strtolower(trim((string) $val));
+        }
+
+        $priceDelta = 0.0;
+        $costDelta = 0.0;
+
+        foreach ($this->optionGroups() as $group) {
+            $selectedValue = null;
+
+            foreach ([$group['name_ar'], $group['name_en']] as $candidateKey) {
+                $lookup = mb_strtolower(trim($candidateKey));
+                if ($lookup !== '' && array_key_exists($lookup, $normalizedFields)) {
+                    $selectedValue = $normalizedFields[$lookup];
+                    break;
+                }
+            }
+
+            if ($selectedValue === null) {
+                continue;
+            }
+
+            foreach ($group['values'] as $value) {
+                $ar = mb_strtolower($value['value_ar']);
+                $en = mb_strtolower($value['value_en']);
+
+                if (($ar !== '' && $selectedValue === $ar) || ($en !== '' && $selectedValue === $en)) {
+                    $priceDelta += $value['price_delta'];
+                    $costDelta += $value['cost_delta'];
+                    break;
+                }
+            }
+        }
+
+        return [
+            'price_delta' => round($priceDelta, 2),
+            'cost_delta' => round($costDelta, 2),
+        ];
+    }
+
+    /**
+     * Effective unit selling price including any selected option price increases.
+     *
+     * @param  array<string, mixed>  $customFields
+     */
+    public function unitPriceWithOptions(array $customFields = []): float
+    {
+        $adjustments = $this->resolveOptionAdjustments($customFields);
+
+        return max(0.0, round((float) $this->price + $adjustments['price_delta'], 2));
+    }
+
+    /**
+     * Effective unit cost including any selected option cost increases.
+     *
+     * @param  array<string, mixed>  $customFields
+     */
+    public function unitCostWithOptions(array $customFields = []): float
+    {
+        $adjustments = $this->resolveOptionAdjustments($customFields);
+
+        return max(0.0, round($this->baseCost() + $adjustments['cost_delta'], 2));
+    }
+
+    /**
+     * Public-safe options array (includes price_delta, strips internal cost_delta).
+     *
+     * @return list<array{name_ar: string, name_en: string, values: list<array{value_ar: string, value_en: string, price_delta: float}>}>
+     */
+    public function publicOptionGroups(): array
+    {
+        return array_map(fn (array $group): array => [
+            'name_ar' => $group['name_ar'],
+            'name_en' => $group['name_en'],
+            'values' => array_map(fn (array $value): array => [
+                'value_ar' => $value['value_ar'],
+                'value_en' => $value['value_en'],
+                'price_delta' => $value['price_delta'],
+            ], $group['values']),
+        ], $this->optionGroups());
     }
 
     public function hasOptions(): bool

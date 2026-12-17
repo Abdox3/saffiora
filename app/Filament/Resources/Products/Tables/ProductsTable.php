@@ -47,6 +47,22 @@ class ProductsTable
                     ->label(__('naqsha.fields.price'))
                     ->money(config('naqsha.currency.code'))
                     ->sortable(),
+                TextColumn::make('cost_price')
+                    ->label(__('naqsha.fields.cost_price'))
+                    ->money(config('naqsha.currency.code'))
+                    ->sortable()
+                    ->toggleable(),
+                TextColumn::make('unit_profit')
+                    ->label(__('naqsha.admin.products.unit_profit'))
+                    ->state(fn (Product $record): float => round((float) $record->price - $record->baseCost(), 2))
+                    ->money(config('naqsha.currency.code'))
+                    ->badge()
+                    ->color(fn (float $state): string => match (true) {
+                        $state > 0 => 'success',
+                        $state < 0 => 'danger',
+                        default => 'gray',
+                    })
+                    ->toggleable(),
                 TextColumn::make('min_order_qty')
                     ->label(__('naqsha.fields.min_order_qty'))
                     ->placeholder('—')

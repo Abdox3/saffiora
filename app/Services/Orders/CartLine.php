@@ -40,9 +40,19 @@ class CartLine
         return (int) $this->items->sum('quantity');
     }
 
+    public function unitPrice(): float
+    {
+        return $this->can->unitPriceWithOptions($this->customFields);
+    }
+
+    public function unitCost(): float
+    {
+        return $this->can->unitCostWithOptions($this->customFields);
+    }
+
     public function canSubtotal(): float
     {
-        return (float) $this->can->price * $this->quantity;
+        return round($this->unitPrice() * $this->quantity, 2);
     }
 
     public function itemsSubtotal(): float

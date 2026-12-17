@@ -49,7 +49,7 @@
             </div>
 
             <div class="flex items-center gap-4 py-2 border-y border-stone-200/80">
-                <x-storefront.price :amount="$product->price" class="text-3xl font-black text-stone-950" />
+                <x-storefront.price :amount="$this->unitPrice" class="text-3xl font-black text-stone-950" />
                 <x-storefront.stock-badge :available="$this->available" :product="$product" />
             </div>
 
@@ -128,7 +128,12 @@
                                             wire:click="selectOption({{ $optionIndex }}, {{ $valueIndex }})"
                                             aria-pressed="{{ $isSelected ? 'true' : 'false' }}"
                                             class="rounded-xl px-4 py-2 text-xs font-bold border transition-all text-center {{ $isSelected ? 'border-stone-900 bg-stone-900 text-amber-300 shadow-sm' : 'border-stone-200 bg-stone-50 text-stone-800 hover:border-amber-400' }}">
-                                        {{ Locale::pick($val['value_ar'], $val['value_en']) }}
+                                        <span>{{ Locale::pick($val['value_ar'], $val['value_en']) }}</span>
+                                        @if (($val['price_delta'] ?? 0) != 0)
+                                            <span class="ms-1 text-[11px] font-semibold {{ $isSelected ? 'text-amber-200/90' : 'text-amber-700' }}" dir="ltr">
+                                                ({{ $val['price_delta'] > 0 ? '+' : '−' }}{{ number_format(abs((float) $val['price_delta']), 0) }} {{ Locale::currencySymbol() }})
+                                            </span>
+                                        @endif
                                     </button>
                                 @endforeach
                             </div>

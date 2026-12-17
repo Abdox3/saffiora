@@ -28,6 +28,7 @@ class OrdersTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (Builder $query) => $query->with('items'))
             ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('order_number')
@@ -64,6 +65,17 @@ class OrdersTable
                     ->label(__('naqsha.common.total'))
                     ->money(config('naqsha.currency.code'))
                     ->sortable(),
+                TextColumn::make('profit')
+                    ->label(__('naqsha.admin.analytics.profit'))
+                    ->state(fn (Order $record): float => $record->profitTotal())
+                    ->money(config('naqsha.currency.code'))
+                    ->badge()
+                    ->color(fn (float $state): string => match (true) {
+                        $state > 0 => 'success',
+                        $state < 0 => 'danger',
+                        default => 'gray',
+                    })
+                    ->toggleable(),
                 TextColumn::make('reservation_expires_at')
                     ->label(__('naqsha.admin.orders.payment'))
                     ->since()

@@ -168,6 +168,7 @@ class InventoryService
         $item->last_restocked_at = now();
         if ($unitCost !== null) {
             $item->unit_cost = $unitCost;
+            Product::whereKey($item->product_id)->update(['cost_price' => $unitCost]);
         }
         $item->save();
 

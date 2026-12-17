@@ -103,7 +103,7 @@ class ProductResource extends JsonResource
                 'name_en' => $cat->name_en,
                 'parent_id' => $cat->parent_id,
             ])->values()),
-            'options' => $this->options ?? [],
+            'options' => $this->publicOptionGroups(),
             'custom_fields' => $this->custom_fields ?? [],
             'average_rating' => $this->averageRating(),
             'reviews_count' => $this->reviewsCount(),

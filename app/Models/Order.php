@@ -61,6 +61,25 @@ class Order extends Model
         return $this->hasMany(OrderItem::class);
     }
 
+    /** Total cost of goods across all order items (snapshotted at placement). */
+    public function costTotal(): float
+    {
+        $items = $this->relationLoaded('items') ? $this->items : $this->items()->get();
+
+        return round((float) $items->sum(fn (OrderItem $item) => (float) $item->unit_cost * $item->quantity), 2);
+    }
+
+    /** Product profit on this order: goods revenue (line_total) minus goods cost (COGS). */
+    public function profitTotal(): float
+    {
+        $items = $this->relationLoaded('items') ? $this->items : $this->items()->get();
+
+        $goodsRevenue = (float) $items->sum(fn (OrderItem $item) => (float) $item->line_total);
+        $goodsCost = (float) $items->sum(fn (OrderItem $item) => (float) $item->unit_cost * $item->quantity);
+
+        return round($goodsRevenue - $goodsCost, 2);
+    }
+
     /** Can rows only; each carries its own hospitality items via linked_can_order_item_id. */
     public function canItems(): HasMany
     {

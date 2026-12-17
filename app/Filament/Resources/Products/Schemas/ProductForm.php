@@ -197,12 +197,19 @@ class ProductForm
                 Section::make(__('naqsha.admin.products.pricing'))
                     ->columnSpanFull()
                     ->schema([
-                        Grid::make(4)->schema([
+                        Grid::make(5)->schema([
                             TextInput::make('price')
                                 ->label(__('naqsha.fields.price'))
                                 ->numeric()
                                 ->minValue(0)
                                 ->required()
+                                ->suffix(config('naqsha.currency.code')),
+                            TextInput::make('cost_price')
+                                ->label(__('naqsha.fields.cost_price'))
+                                ->helperText(__('naqsha.admin.products.cost_price_help'))
+                                ->numeric()
+                                ->minValue(0)
+                                ->default(0)
                                 ->suffix(config('naqsha.currency.code')),
                             TextInput::make('stock_quantity')
                                 ->label(__('naqsha.admin.products.stock_quantity'))
@@ -289,19 +296,44 @@ class ProductForm
                                 Repeater::make('values')
                                     ->label(__('naqsha.admin.products.option_values'))
                                     ->schema([
-                                        Grid::make(2)->schema([
+                                        Grid::make(4)->schema([
                                             TextInput::make('value_ar')
                                                 ->label(__('naqsha.admin.products.value_ar'))
                                                 ->required()
-                                                ->placeholder('أحمر / كبير'),
+                                                ->placeholder('50 مل / 100 مل'),
                                             TextInput::make('value_en')
                                                 ->label(__('naqsha.admin.products.value_en'))
-                                                ->placeholder('Red / Large'),
+                                                ->placeholder('50ml / 100ml'),
+                                            TextInput::make('price_delta')
+                                                ->label(__('naqsha.admin.products.price_delta'))
+                                                ->numeric()
+                                                ->default(0)
+                                                ->suffix(config('naqsha.currency.code')),
+                                            TextInput::make('cost_delta')
+                                                ->label(__('naqsha.admin.products.cost_delta'))
+                                                ->numeric()
+                                                ->default(0)
+                                                ->suffix(config('naqsha.currency.code')),
                                         ]),
                                     ])
                                     ->defaultItems(1)
                                     ->collapsible()
-                                    ->itemLabel(fn (array $state): ?string => $state['value_ar'] ?? null)
+                                    ->itemLabel(function (array $state): ?string {
+                                        $label = $state['value_ar'] ?? $state['value_en'] ?? null;
+                                        if (! $label) {
+                                            return null;
+                                        }
+
+                                        $parts = [$label];
+                                        if ((float) ($state['price_delta'] ?? 0) != 0) {
+                                            $parts[] = '+'.number_format((float) $state['price_delta'], 0).' '.__('naqsha.fields.price');
+                                        }
+                                        if ((float) ($state['cost_delta'] ?? 0) != 0) {
+                                            $parts[] = '+'.number_format((float) $state['cost_delta'], 0).' '.__('naqsha.fields.cost_price');
+                                        }
+
+                                        return implode(' · ', $parts);
+                                    })
                                     ->columnSpanFull(),
                             ])
                             ->defaultItems(0)

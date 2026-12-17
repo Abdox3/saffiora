@@ -72,5 +72,17 @@
             <dt>{{ __('naqsha.common.total') }}</dt>
             <dd>{{ $money($order->total) }}</dd>
         </div>
+        @php
+            $orderCost = $order->costTotal();
+            $orderProfit = $order->profitTotal();
+        @endphp
+        <div class="mt-2 flex justify-between border-t border-dashed border-gray-200 pt-2 text-xs text-gray-500 dark:border-white/10 dark:text-gray-400">
+            <dt>{{ __('naqsha.admin.analytics.cogs') }}</dt>
+            <dd>{{ $money($orderCost) }}</dd>
+        </div>
+        <div class="flex justify-between text-sm font-bold {{ $orderProfit >= 0 ? 'text-success-600 dark:text-success-400' : 'text-danger-600 dark:text-danger-400' }}">
+            <dt>{{ __('naqsha.admin.analytics.profit') }}</dt>
+            <dd>{{ $money($orderProfit) }}</dd>
+        </div>
     </dl>
 </div>

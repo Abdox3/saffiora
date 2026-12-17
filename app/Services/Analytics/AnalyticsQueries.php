@@ -63,7 +63,7 @@ class AnalyticsQueries
         }
     }
 
-    /** @return Collection<int, object{product_id: int, name_ar: string, units: int, revenue: float}> */
+    /** @return Collection<int, object{product_id: int, name_ar: string, name_en: ?string, units: int, revenue: float, cogs: float, profit: float}> */
     public function bestSelling(ProductType $type, DateRange $range, int $limit = 10): Collection
     {
         $result = $this->remember('best_selling.'.$type->value.'.'.$limit, $range, function () use ($type, $range, $limit) {
@@ -79,6 +79,8 @@ class AnalyticsQueries
                     'products.name_en',
                     DB::raw('SUM(order_items.quantity) as units'),
                     DB::raw('SUM(order_items.line_total) as revenue'),
+                    DB::raw('COALESCE(SUM(order_items.unit_cost * order_items.quantity), 0) as cogs'),
+                    DB::raw('COALESCE(SUM(order_items.line_total - (order_items.unit_cost * order_items.quantity)), 0) as profit'),
                 ])
                 ->orderByDesc('units')
                 ->limit($limit);
@@ -320,6 +322,9 @@ class AnalyticsQueries
             $currentOrders = $this->averages($range);
             $prevOrders = $prevRange ? $this->averages($prevRange) : null;
 
+            $currentMargin = $this->grossMargin($range);
+            $prevMargin = $prevRange ? $this->grossMargin($prevRange) : null;
+
             $totalClassified = $current['new_visitors'] + $current['returning_visitors'];
 
             return [
@@ -339,6 +344,7 @@ class AnalyticsQueries
                     'visitors' => $prevTraffic ? $this->percentDelta($current['unique_visitors'], $prevTraffic['unique_visitors']) : null,
                     'orders' => $prevOrders ? $this->percentDelta($currentOrders['orders'], $prevOrders['orders']) : null,
                     'revenue' => $prevOrders ? $this->percentDelta($currentOrders['revenue'], $prevOrders['revenue']) : null,
+                    'profit' => $prevMargin ? $this->percentDelta($currentMargin['margin'], $prevMargin['margin']) : null,
                 ],
             ];
         });

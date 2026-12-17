@@ -181,10 +181,19 @@
                     'iconBg' => 'bg-stone-900/10 text-stone-800 dark:bg-amber-500/10 dark:text-amber-300',
                     'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>',
                 ],
+                [
+                    'label' => __('naqsha.admin.analytics.profit'),
+                    'value' => $money($margin['margin']),
+                    'sub' => __('naqsha.admin.analytics.profit_margin_desc', ['cost' => $money($margin['cogs']), 'percent' => $margin['margin_percent']]),
+                    'delta' => $traffic['deltas']['profit'] ?? null,
+                    'accent' => $margin['margin'] >= 0 ? 'from-emerald-600 to-green-500' : 'from-rose-600 to-red-500',
+                    'iconBg' => $margin['margin'] >= 0 ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/10 text-rose-600 dark:text-rose-400',
+                    'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>',
+                ],
             ];
         @endphp
 
-        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
             @foreach ($kpis as $kpi)
                 <div class="relative overflow-hidden rounded-2xl border border-stone-200/80 bg-white p-5 shadow-sm transition hover:shadow-md dark:border-white/10 dark:bg-gray-900">
                     <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r {{ $kpi['accent'] }}"></div>
@@ -512,6 +521,7 @@
                                 <th class="pb-2 text-start font-semibold">{{ __('naqsha.admin.products.label') }}</th>
                                 <th class="pb-2 text-end font-semibold">{{ __('naqsha.admin.analytics.units') }}</th>
                                 <th class="pb-2 text-end font-semibold">{{ __('naqsha.admin.analytics.revenue') }}</th>
+                                <th class="pb-2 text-end font-semibold">{{ __('naqsha.admin.analytics.profit') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -520,6 +530,9 @@
                                     <td class="py-2.5 font-medium text-stone-900 dark:text-white">{{ $localizedName($row->name_ar, $row->name_en) }}</td>
                                     <td class="py-2.5 text-end">{{ number_format($row->units) }}</td>
                                     <td class="py-2.5 text-end font-semibold text-amber-700 dark:text-amber-400">{{ $money($row->revenue) }}</td>
+                                    <td class="py-2.5 text-end font-semibold {{ ((float) ($row->profit ?? 0)) >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400' }}">
+                                        {{ $money($row->profit ?? 0) }}
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -532,14 +545,14 @@
                 <h3 class="mb-4 text-base font-bold text-stone-950 dark:text-white">{{ __('naqsha.admin.analytics.margin') }}</h3>
                 <div class="grid grid-cols-2 gap-4">
                     @foreach ([
-                        ['label' => __('naqsha.admin.analytics.revenue'), 'value' => $money($margin['revenue'])],
-                        ['label' => __('naqsha.admin.analytics.cogs'), 'value' => $money($margin['cogs'])],
-                        ['label' => __('naqsha.admin.analytics.gross_margin'), 'value' => $money($margin['margin'])],
-                        ['label' => __('naqsha.admin.analytics.margin_percent'), 'value' => $margin['margin_percent'].'%'],
+                        ['label' => __('naqsha.admin.analytics.revenue'), 'value' => $money($margin['revenue']), 'tone' => 'text-stone-950 dark:text-white'],
+                        ['label' => __('naqsha.admin.analytics.cogs'), 'value' => $money($margin['cogs']), 'tone' => 'text-stone-700 dark:text-gray-300'],
+                        ['label' => __('naqsha.admin.analytics.gross_margin'), 'value' => $money($margin['margin']), 'tone' => $margin['margin'] >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'],
+                        ['label' => __('naqsha.admin.analytics.margin_percent'), 'value' => $margin['margin_percent'].'%', 'tone' => $margin['margin'] >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'],
                     ] as $stat)
                         <div class="rounded-xl border border-stone-100 bg-stone-50/70 p-3.5 dark:border-white/5 dark:bg-white/5">
                             <div class="text-xs text-stone-500 dark:text-gray-400">{{ $stat['label'] }}</div>
-                            <div class="mt-1 text-lg font-bold text-stone-950 dark:text-white">{{ $stat['value'] }}</div>
+                            <div class="mt-1 text-lg font-bold {{ $stat['tone'] }}">{{ $stat['value'] }}</div>
                         </div>
                     @endforeach
                 </div>
