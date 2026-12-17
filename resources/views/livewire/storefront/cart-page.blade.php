@@ -22,7 +22,7 @@
                 🛍️
             </div>
             <p class="text-base font-bold text-stone-900">{{ __('naqsha.cart.empty') }}</p>
-            <p class="text-xs text-stone-500 max-w-sm mx-auto">{{ $locale === 'ar' ? 'تصفح تشكيلتنا الملكية من علب الضيافة والهدايا المخصصة وابدأ بالتسوق الآن.' : 'Explore our royal collection of cans and custom gifts.' }}</p>
+            <p class="text-xs text-stone-500 max-w-sm mx-auto">{{ __('naqsha.cart.empty_subtitle') }}</p>
             <a href="{{ route('storefront.home') }}"
                class="mt-2 inline-block rounded-full bg-stone-900 px-8 py-3 text-xs font-extrabold text-amber-300 shadow-md hover:bg-amber-600 hover:text-white transition-all">
                 {{ __('naqsha.cart.empty_cta') }}

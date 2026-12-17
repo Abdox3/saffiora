@@ -187,7 +187,8 @@ return [
     'cart' => [
         'title' => 'Your cart',
         'empty' => 'Your cart is empty',
-        'empty_cta' => 'Start by choosing a can',
+        'empty_subtitle' => 'Explore our curated collection of fine fragrances and start shopping.',
+        'empty_cta' => 'Browse fragrances',
         'can_contents' => 'Can contents',
         'update' => 'Update',
         'clear' => 'Clear cart',
