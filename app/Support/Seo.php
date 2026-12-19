@@ -16,7 +16,7 @@ final class Seo
 
     public static function defaultImage(): string
     {
-        return asset('images/og-saffiora.png');
+        return asset('images/og-saffiora.png').'?v=2';
     }
 
     public static function summarize(?string $text, int $limit = 160): string
