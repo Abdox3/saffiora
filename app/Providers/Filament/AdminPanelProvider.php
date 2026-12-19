@@ -44,7 +44,12 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogo(asset('images/brand/logo_h_black.svg'))
             ->darkModeBrandLogo(asset('images/brand/logo_h_white.svg'))
             ->brandLogoHeight('2.25rem')
-            ->favicon(asset('images/brand/favicon.svg'))
+            ->favicon(asset('favicon.ico'))
+            ->renderHook(
+                PanelsRenderHook::HEAD_END,
+                fn (): string => '<link rel="icon" type="image/svg+xml" href="'.e(asset('images/brand/favicon.svg')).'">'
+                    .'<link rel="apple-touch-icon" href="'.e(asset('images/apple-touch-icon.png')).'">',
+            )
             // Cairo carries Arabic well and still looks right for the Latin fallback.
             ->font('Cairo')
             ->colors([
