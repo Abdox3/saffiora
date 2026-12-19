@@ -109,6 +109,58 @@ class ProductForm
                             ->columnSpanFull(),
                     ]),
 
+                Section::make(__('naqsha.admin.products.long_description_section'))
+                    ->description(__('naqsha.admin.products.long_description_help'))
+                    ->columnSpanFull()
+                    ->collapsible()
+                    ->schema([
+                        Tabs::make('long_description_tabs')
+                            ->columnSpanFull()
+                            ->tabs([
+                                Tab::make('العربية')
+                                    ->schema([
+                                        Textarea::make('long_description_ar')
+                                            ->label(__('naqsha.admin.products.long_description_ar'))
+                                            ->rows(12)
+                                            ->extraInputAttributes(['class' => 'font-mono text-xs', 'dir' => 'ltr'])
+                                            ->placeholder("<style>\n  .saffiora-story { padding: 1.5rem; border-radius: 1rem; }\n</style>\n<div class=\"saffiora-story\">\n  <h3>قصة العطر</h3>\n  <p>اكتب الوصف التفصيلي هنا مع صور أو فيديوهات...</p>\n</div>"),
+                                    ]),
+                                Tab::make('English')
+                                    ->schema([
+                                        Textarea::make('long_description_en')
+                                            ->label(__('naqsha.admin.products.long_description_en'))
+                                            ->rows(12)
+                                            ->extraInputAttributes(['class' => 'font-mono text-xs', 'dir' => 'ltr'])
+                                            ->placeholder("<style>\n  .saffiora-story { padding: 1.5rem; border-radius: 1rem; }\n</style>\n<div class=\"saffiora-story\">\n  <h3>The Scent Story</h3>\n  <p>Write rich product details here with images or videos...</p>\n</div>"),
+                                    ]),
+                            ]),
+                        SpatieMediaLibraryFileUpload::make('description_media')
+                            ->label(__('naqsha.admin.products.description_media'))
+                            ->helperText(__('naqsha.admin.products.description_media_help'))
+                            ->collection('description_media')
+                            ->disk(config('filesystems.media_disk', 'public'))
+                            ->acceptedFileTypes([
+                                'image/jpeg',
+                                'image/png',
+                                'image/webp',
+                                'video/mp4',
+                                'video/webm',
+                                'video/quicktime',
+                            ])
+                            ->rules([
+                                'mimes:jpg,jpeg,png,webp,mp4,webm,mov',
+                                'mimetypes:image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime',
+                                'extensions:jpg,jpeg,png,webp,mp4,webm,mov',
+                            ])
+                            ->maxSize(51200)
+                            ->multiple()
+                            ->reorderable()
+                            ->appendFiles()
+                            ->openable()
+                            ->downloadable()
+                            ->columnSpanFull(),
+                    ]),
+
                 Section::make(__('naqsha.fragrance.admin.section'))
                     ->description(__('naqsha.fragrance.admin.section_help'))
                     ->columnSpanFull()

@@ -225,6 +225,52 @@
         </div>
     </div>
 
+    {{-- Long Description (Custom HTML/CSS + Uploaded Images & Videos) --}}
+    @php
+        $longDescHtml = $product->sanitizedLongDescription();
+        $descriptionMedia = $product->getMedia('description_media');
+    @endphp
+    @if ($longDescHtml !== '' || $descriptionMedia->isNotEmpty())
+        <section class="mt-12 border-t border-stone-200 pt-10 space-y-6">
+            <h2 class="text-xl sm:text-2xl font-extrabold text-stone-950">
+                {{ __('naqsha.admin.products.details_heading') }}
+            </h2>
+
+            @if ($longDescHtml !== '')
+                <div class="saffiora-long-description rounded-3xl border border-stone-200/80 bg-white p-6 sm:p-8 shadow-2xs overflow-x-auto [&_img]:max-w-full [&_img]:h-auto [&_img]:rounded-2xl [&_video]:max-w-full [&_video]:rounded-2xl [&_iframe]:max-w-full [&_iframe]:rounded-2xl">
+                    {!! $longDescHtml !!}
+                </div>
+            @endif
+
+            @if ($descriptionMedia->isNotEmpty())
+                <div class="grid gap-6 {{ $descriptionMedia->count() > 1 ? 'md:grid-cols-2' : '' }}">
+                    @foreach ($descriptionMedia as $media)
+                        @php $isVideo = str_starts_with((string) $media->mime_type, 'video/'); @endphp
+                        <div class="overflow-hidden rounded-3xl border border-stone-200/80 bg-stone-950/5 shadow-2xs">
+                            @if ($isVideo)
+                                <video
+                                    controls
+                                    playsinline
+                                    preload="metadata"
+                                    class="w-full max-h-[32rem] bg-black object-contain"
+                                >
+                                    <source src="{{ $media->getUrl() }}" type="{{ $media->mime_type }}">
+                                </video>
+                            @else
+                                <img
+                                    src="{{ $media->hasGeneratedConversion('full') ? $media->getUrl('full') : $media->getUrl() }}"
+                                    alt="{{ $product->name }}"
+                                    loading="lazy"
+                                    class="w-full h-auto object-cover"
+                                />
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+            @endif
+        </section>
+    @endif
+
     {{-- Product Reviews Section --}}
     <section class="mt-14 border-t border-stone-200 pt-10 space-y-8">
         <div class="flex flex-wrap items-center justify-between gap-4">

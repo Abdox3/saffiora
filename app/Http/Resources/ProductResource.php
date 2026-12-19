@@ -20,6 +20,7 @@ class ProductResource extends JsonResource
             'name_ar' => $this->name_ar,
             'name_en' => $this->name_en,
             'description' => $this->description,
+            'long_description' => $this->sanitizedLongDescription() ?: null,
             'price' => (float) $this->price,
             'brand' => $this->brand,
             'gender' => $this->gender?->value,
@@ -71,6 +72,12 @@ class ProductResource extends JsonResource
                 'thumb' => $media->hasGeneratedConversion('thumb') ? $media->getUrl('thumb') : $media->getUrl(),
                 'medium' => $media->hasGeneratedConversion('medium') ? $media->getUrl('medium') : $media->getUrl(),
                 'full' => $media->hasGeneratedConversion('full') ? $media->getUrl('full') : $media->getUrl(),
+            ])->values(),
+            'description_media' => $this->getMedia('description_media')->map(fn ($media) => [
+                'id' => $media->id,
+                'url' => $media->getUrl(),
+                'mime_type' => $media->mime_type,
+                'is_video' => str_starts_with((string) $media->mime_type, 'video/'),
             ])->values(),
             'frames_360' => $this->getMedia('frames_360')->map(fn ($media) => $media->getUrl())->values(),
             // One looping file, for list views and anywhere a spin has to travel as an image.

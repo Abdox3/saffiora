@@ -122,6 +122,30 @@ class Product extends Model implements HasMedia
         return Attribute::get(fn () => $this->localized('description'));
     }
 
+    protected function longDescription(): Attribute
+    {
+        return Attribute::get(fn () => $this->localized('long_description'));
+    }
+
+    /**
+     * Returns the localized long description HTML/CSS with <script> tags and inline JS handlers stripped.
+     */
+    public function sanitizedLongDescription(?string $locale = null): string
+    {
+        $html = trim((string) $this->localized('long_description', $locale));
+
+        if ($html === '') {
+            return '';
+        }
+
+        // Strip <script> blocks and javascript: URIs while preserving HTML, <style>, <img>, <video>, and <iframe>.
+        $html = preg_replace('/<script\b[^>]*>.*?<\/script>/is', '', $html) ?? $html;
+        $html = preg_replace('/\son[a-z]+\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $html) ?? $html;
+        $html = preg_replace('/javascript\s*:/i', '', $html) ?? $html;
+
+        return trim($html);
+    }
+
     public function minOrderQty(): int
     {
         return max(1, (int) ($this->min_order_qty ?: 1));
@@ -483,13 +507,17 @@ class Product extends Model implements HasMedia
         $this->addMediaCollection('spin_preview')
             ->useDisk($disk)
             ->singleFile();
+
+        // Rich media (images & videos) displayed in the product's long description section.
+        $this->addMediaCollection('description_media')
+            ->useDisk($disk);
     }
 
     public function registerMediaConversions(?Media $media = null): void
     {
-        // The spin preview is already sized and encoded by the generator; re-encoding it
-        // through a conversion would flatten the animation to a single frame.
-        if ($media?->collection_name === 'spin_preview') {
+        // Skip image conversions for spin previews and description videos.
+        if ($media?->collection_name === 'spin_preview'
+            || ($media?->collection_name === 'description_media' && str_starts_with((string) $media->mime_type, 'video/'))) {
             return;
         }
 
