@@ -43,11 +43,13 @@
 }
 
 /* Numerals stay Latin in both locales so prices and phone numbers read the same way. */
-.numeric {
-    font-variant-numeric: tabular-nums;
-    direction: ltr;
-    unicode-bidi: isolate;
-    display: inline-block;
+@layer components {
+    .numeric {
+        font-variant-numeric: tabular-nums;
+        direction: ltr;
+        unicode-bidi: isolate;
+        display: inline-block;
+    }
 }
 
 [x-cloak] {

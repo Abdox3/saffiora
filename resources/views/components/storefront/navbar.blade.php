@@ -50,8 +50,9 @@
                     </svg>
                     <span class="hidden sm:inline font-semibold">{{ __('naqsha.nav.cart') }}</span>
                     <span x-text="count"
+                          dir="ltr"
                           :class="count > 0 ? 'bg-stone-900 text-amber-300 ring-2 ring-amber-400/40 font-bold' : 'bg-stone-200 text-stone-600 font-medium'"
-                          class="numeric inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 font-['Plus_Jakarta_Sans',system-ui,sans-serif] text-[11px] leading-none shadow-xs transition-all duration-300">
+                          class="inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 font-['Plus_Jakarta_Sans',system-ui,sans-serif] text-[11px] leading-none tabular-nums shadow-xs transition-all duration-300">
                         {{ $cartCount }}
                     </span>
                 </a>
