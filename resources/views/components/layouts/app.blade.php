@@ -207,6 +207,18 @@
         <div class="border-t border-stone-800/60 py-6 text-center text-xs text-stone-500">
             <div class="mx-auto max-w-7xl px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
                 <p>© {{ date('Y') }} {{ Locale::brand() }}. {{ __('naqsha.store.rights') }}</p>
+                <a href="https://sharabati.dev"
+                   target="_blank"
+                   rel="noopener"
+                   class="group inline-flex items-center gap-2 rounded-full border border-stone-800/80 bg-stone-900/70 px-3.5 py-1.5 text-[11px] font-medium text-stone-300 transition hover:border-amber-500/40 hover:text-white">
+                    <img src="{{ asset('images/brand/sharabati-logo.webp') }}"
+                         alt="Sharabati"
+                         width="20"
+                         height="20"
+                         loading="lazy"
+                         class="h-5 w-5 shrink-0 object-contain transition duration-300 group-hover:scale-110" />
+                    <span>{{ __('naqsha.store.developed_by') }}</span>
+                </a>
                 <div class="flex items-center gap-3">
                     @foreach (\App\Enums\PaymentMethod::available() as $method)
                         <span class="rounded-md bg-stone-900 border border-stone-800 px-2 py-1 text-[10px] text-stone-400">{{ $method->label() }}</span>

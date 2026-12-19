@@ -757,6 +757,7 @@ return [
         'whatsapp_label' => 'WhatsApp:',
         'hours' => 'Opening hours: :hours',
         'rights' => 'All rights reserved.',
+        'developed_by' => 'Developed by Sharabati',
         'hero_badge' => 'Fine fragrances',
         'hero_title' => 'A scent that tells your story',
         'hero_body' => 'Discover a curated collection of perfumes for women, men and everyone, in several sizes, delivered to your door in Aleppo.',
