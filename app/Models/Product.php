@@ -41,6 +41,7 @@ class Product extends Model implements HasMedia
             'is_active' => 'boolean',
             'is_unlimited_stock' => 'boolean',
             'show_stock_left' => 'boolean',
+            'low_stock_threshold' => 'integer',
             'min_order_qty' => 'integer',
             'sort_order' => 'integer',
             'length' => 'decimal:2',
@@ -455,7 +456,16 @@ class Product extends Model implements HasMedia
 
     public function shouldShowStockLeft(): bool
     {
-        return (bool) ($this->show_stock_left ?? true);
+        return AppSetting::isStockLeftVisible() && (bool) ($this->show_stock_left ?? true);
+    }
+
+    public function lowStockFireThreshold(): int
+    {
+        if ($this->low_stock_threshold !== null && (int) $this->low_stock_threshold > 0) {
+            return (int) $this->low_stock_threshold;
+        }
+
+        return AppSetting::lowStockFireThreshold();
     }
 
     public function availableStock(): int
@@ -471,15 +481,16 @@ class Product extends Model implements HasMedia
         return max(0, (int) ($this->inventory()->value('current_stock') - $this->inventory()->value('reserved_stock')));
     }
 
-    public function isLowStock(int $threshold = 100): bool
+    public function isLowStock(?int $threshold = null): bool
     {
         if ($this->is_unlimited_stock) {
             return false;
         }
 
+        $limit = $threshold ?? $this->lowStockFireThreshold();
         $stock = $this->availableStock();
 
-        return $stock > 0 && $stock < $threshold;
+        return $stock > 0 && $stock <= $limit;
     }
 
     public function remainingStockLabel(?string $locale = null): string

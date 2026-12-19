@@ -51,4 +51,14 @@ class AppSetting extends Model
     {
         return (bool) static::get('can_items_enabled', true);
     }
+
+    public static function isStockLeftVisible(): bool
+    {
+        return (bool) static::get('show_stock_left', true);
+    }
+
+    public static function lowStockFireThreshold(): int
+    {
+        return max(1, (int) static::get('low_stock_fire_threshold', 100));
+    }
 }

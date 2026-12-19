@@ -66,6 +66,8 @@ class StoreSettings extends Page implements HasForms
             'store_address_en' => $address['en'],
             'store_hours_ar' => $hours['ar'],
             'store_hours_en' => $hours['en'],
+            'show_stock_left' => AppSetting::isStockLeftVisible(),
+            'low_stock_fire_threshold' => AppSetting::lowStockFireThreshold(),
             'cans_enabled' => AppSetting::isCansEnabled(),
             'can_items_enabled' => AppSetting::isCanItemsEnabled(),
         ]);
@@ -137,6 +139,28 @@ class StoreSettings extends Page implements HasForms
                                 ->maxLength(255),
                         ]),
                     ]),
+                Section::make(__('naqsha.admin.settings.stock_display'))
+                    ->description(__('naqsha.admin.settings.stock_display_help'))
+                    ->columnSpanFull()
+                    ->schema([
+                        Grid::make(2)->schema([
+                            Toggle::make('show_stock_left')
+                                ->label(__('naqsha.admin.settings.show_stock_left'))
+                                ->helperText(__('naqsha.admin.settings.show_stock_left_help'))
+                                ->default(true)
+                                ->live()
+                                ->inline(false),
+                            TextInput::make('low_stock_fire_threshold')
+                                ->label(__('naqsha.admin.settings.low_stock_fire_threshold'))
+                                ->helperText(__('naqsha.admin.settings.low_stock_fire_threshold_help'))
+                                ->numeric()
+                                ->integer()
+                                ->minValue(1)
+                                ->default(100)
+                                ->required()
+                                ->visible(fn ($get): bool => (bool) $get('show_stock_left')),
+                        ]),
+                    ]),
                 Section::make(__('naqsha.admin.settings.cans_section'))
                     ->columnSpanFull()
                     ->collapsed()
@@ -165,6 +189,8 @@ class StoreSettings extends Page implements HasForms
         AppSetting::set(ShamCash::QR_KEY, $state['sham_cash_qr'] ?: null);
         AppSetting::set(StoreDetails::ADDRESS_KEY, ['ar' => $state['store_address_ar'], 'en' => $state['store_address_en']]);
         AppSetting::set(StoreDetails::HOURS_KEY, ['ar' => $state['store_hours_ar'], 'en' => $state['store_hours_en']]);
+        AppSetting::set('show_stock_left', (bool) ($state['show_stock_left'] ?? true));
+        AppSetting::set('low_stock_fire_threshold', max(1, (int) ($state['low_stock_fire_threshold'] ?? 100)));
         AppSetting::set('cans_enabled', (bool) ($state['cans_enabled'] ?? false));
         AppSetting::set('can_items_enabled', (bool) ($state['can_items_enabled'] ?? true));
 

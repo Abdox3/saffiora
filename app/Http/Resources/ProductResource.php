@@ -41,13 +41,14 @@ class ProductResource extends JsonResource
             'height' => $this->height ? (float) $this->height : null,
             'weight' => $this->weight ? (float) $this->weight : null,
             'is_unlimited_stock' => (bool) $this->is_unlimited_stock,
-            'show_stock_left' => (bool) ($this->show_stock_left ?? true),
+            'show_stock_left' => $this->shouldShowStockLeft(),
+            'low_stock_threshold' => $this->lowStockFireThreshold(),
             'available_stock' => $this->is_unlimited_stock ? 999999 : $this->when(
                 $this->relationLoaded('inventory'),
                 fn () => max(0, (int) ($this->inventory?->current_stock - $this->inventory?->reserved_stock)),
             ),
             'stock_warning' => $this->when(
-                ! $this->is_unlimited_stock && ($this->show_stock_left ?? true) && $this->relationLoaded('inventory') && $this->isLowStock(100),
+                ! $this->is_unlimited_stock && $this->shouldShowStockLeft() && $this->relationLoaded('inventory') && $this->isLowStock(),
                 function () {
                     $stock = max(0, (int) ($this->inventory?->current_stock - $this->inventory?->reserved_stock));
 

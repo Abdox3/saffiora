@@ -286,7 +286,7 @@ class ProductForm
                                 ->numeric()
                                 ->default(0),
                         ]),
-                        Grid::make(3)->schema([
+                        Grid::make(4)->schema([
                             Toggle::make('is_active')
                                 ->label(__('naqsha.fields.is_active'))
                                 ->default(true)
@@ -301,7 +301,18 @@ class ProductForm
                                 ->label(__('naqsha.admin.products.show_stock_left'))
                                 ->helperText(__('naqsha.admin.products.show_stock_left_help'))
                                 ->default(true)
+                                ->live()
                                 ->inline(false),
+                            TextInput::make('low_stock_threshold')
+                                ->label(__('naqsha.admin.products.low_stock_threshold'))
+                                ->helperText(__('naqsha.admin.products.low_stock_threshold_help', [
+                                    'default' => AppSetting::lowStockFireThreshold(),
+                                ]))
+                                ->numeric()
+                                ->integer()
+                                ->minValue(1)
+                                ->placeholder((string) AppSetting::lowStockFireThreshold())
+                                ->visible(fn ($get): bool => (bool) $get('show_stock_left') && ! (bool) $get('is_unlimited_stock')),
                         ]),
                     ]),
 
