@@ -126,8 +126,9 @@
                                 if (!container) return;
 
                                 this.map = L.map(container).setView([defaultLat, defaultLng], this.lat ? 15 : 12);
-                                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                                    attribution: '© OpenStreetMap contributors'
+                                L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+                                    maxZoom: 20,
+                                    attribution: '© Google Maps'
                                 }).addTo(this.map);
 
                                 if (this.lat && this.lng) {
@@ -167,7 +168,7 @@
                         <div id="map-picker" class="h-64 w-full rounded-2xl border border-stone-300 z-0 overflow-hidden shadow-2xs"></div>
                         <template x-if="lat && lng">
                             <p class="text-xs text-emerald-700 font-bold pt-1">
-                                ✓ {{ __('naqsha.fulfillment.pinned_location') }}: <span x-text="lat.toFixed(5) + ', ' + lng.toFixed(5)"></span>
+                                ✓ {{ __('naqsha.fulfillment.pinned_location') }}
                             </p>
                         </template>
                     </div>

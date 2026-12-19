@@ -56,23 +56,13 @@ class OrderInfolist
                             ->placeholder('—')
                             ->visible(fn (Order $record) => $record->isDelivery())
                             ->columnSpanFull(),
-                        TextEntry::make('map_location')
-                            ->label(__('naqsha.fulfillment.pin_location'))
-                            ->state(function (Order $record) {
-                                if (! $record->latitude || ! $record->longitude) {
-                                    return '—';
-                                }
-
-                                return "{$record->latitude}, {$record->longitude}";
-                            })
-                            ->url(function (Order $record) {
-                                if (! $record->latitude || ! $record->longitude) {
-                                    return null;
-                                }
-
-                                return "https://www.google.com/maps?q={$record->latitude},{$record->longitude}";
-                            }, shouldOpenInNewTab: true)
-                            ->visible(fn (Order $record) => $record->isDelivery() && $record->latitude !== null)
+                        View::make('filament.components.google-map-embed')
+                            ->viewData(fn (Order $record) => [
+                                'latitude' => $record->latitude,
+                                'longitude' => $record->longitude,
+                                'title' => __('naqsha.fulfillment.pin_location'),
+                            ])
+                            ->visible(fn (Order $record) => $record->isDelivery() && $record->latitude !== null && $record->longitude !== null)
                             ->columnSpanFull(),
                         TextEntry::make('notes')
                             ->label(__('naqsha.checkout.notes'))

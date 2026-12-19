@@ -9,11 +9,13 @@ use App\Models\StoreLocation;
 use App\Support\Roles;
 use BackedEnum;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
@@ -88,23 +90,17 @@ class StoreLocationResource extends Resource
                                 ->label(__('naqsha.admin.store_locations.address_en'))
                                 ->maxLength(255),
                         ]),
-                        Grid::make(3)->schema([
-                            TextInput::make('latitude')
-                                ->label(__('naqsha.admin.store_locations.latitude'))
-                                ->numeric()
-                                ->required()
-                                ->minValue(-90)
-                                ->maxValue(90),
-                            TextInput::make('longitude')
-                                ->label(__('naqsha.admin.store_locations.longitude'))
-                                ->numeric()
-                                ->required()
-                                ->minValue(-180)
-                                ->maxValue(180),
-                            TextInput::make('phone')
-                                ->label(__('naqsha.checkout.phone'))
-                                ->maxLength(40),
-                        ]),
+                        Hidden::make('latitude')
+                            ->default(36.2021047)
+                            ->required(),
+                        Hidden::make('longitude')
+                            ->default(37.1342603)
+                            ->required(),
+                        View::make('filament.components.google-map-picker')
+                            ->columnSpanFull(),
+                        TextInput::make('phone')
+                            ->label(__('naqsha.checkout.phone'))
+                            ->maxLength(40),
                         Grid::make(2)->schema([
                             Toggle::make('is_default')
                                 ->label(__('naqsha.admin.store_locations.is_default'))
@@ -133,9 +129,12 @@ class StoreLocationResource extends Resource
                 TextColumn::make('address_ar')
                     ->label(__('naqsha.admin.store_locations.address_ar'))
                     ->limit(40),
-                TextColumn::make('coordinates')
-                    ->label(__('naqsha.admin.store_locations.coordinates'))
-                    ->state(fn (StoreLocation $record) => number_format((float) $record->latitude, 5).', '.number_format((float) $record->longitude, 5)),
+                TextColumn::make('map')
+                    ->label(__('naqsha.fulfillment.pin_location'))
+                    ->state(fn () => \App\Support\Locale::isRtl() ? 'خرائط غوغل' : 'Google Maps')
+                    ->badge()
+                    ->color('warning')
+                    ->url(fn (StoreLocation $record) => "https://www.google.com/maps?q={$record->latitude},{$record->longitude}", shouldOpenInNewTab: true),
                 IconColumn::make('is_default')
                     ->label(__('naqsha.admin.store_locations.is_default'))
                     ->boolean(),
