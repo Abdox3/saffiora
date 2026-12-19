@@ -97,13 +97,14 @@ return [
     | Coming Soon Gate
     |--------------------------------------------------------------------------
     |
-    | Disabled by default so visitors can browse the full storefront.
-    | Set NAQSHA_COMING_SOON=true to re-enable the launch teaser page.
+    | Enabled automatically in production so visitors see the launch teaser
+    | while local development and tests access the full storefront freely.
+    | Set NAQSHA_COMING_SOON=false in production when ready to launch.
     |
     */
 
     'coming_soon' => filter_var(
-        env('NAQSHA_COMING_SOON', false),
+        env('NAQSHA_COMING_SOON', env('APP_ENV') === 'production'),
         FILTER_VALIDATE_BOOLEAN,
     ),
 
