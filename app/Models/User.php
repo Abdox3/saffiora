@@ -38,7 +38,25 @@ class User extends Authenticatable implements FilamentUser
 
     public function canAccessPanel(Panel $panel): bool
     {
-        return (bool) $this->is_active;
+        if (! $this->is_active) {
+            return false;
+        }
+
+        if ($this->hasRole(Roles::DELIVERY_DRIVER) && ! $this->hasAnyRole([Roles::ADMIN, Roles::ORDER_MANAGER, Roles::PACKER])) {
+            return false;
+        }
+
+        return true;
+    }
+
+    public function isDeliveryDriver(): bool
+    {
+        return $this->hasRole(Roles::DELIVERY_DRIVER);
+    }
+
+    public function assignedDeliveries(): HasMany
+    {
+        return $this->hasMany(Order::class, 'delivery_driver_id');
     }
 
     public function isAdmin(): bool

@@ -2,6 +2,7 @@
 
 namespace App\Services\Orders;
 
+use App\Enums\DeliveryOutcome;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Mail\OrderStatusChangedMail;
@@ -97,6 +98,145 @@ class OrderWorkflowService
         $this->analytics->record('payment_rejected', [
             'order_id' => $order->id,
             'properties' => ['reason' => $reason],
+        ]);
+
+        return $order->refresh();
+    }
+
+    /**
+     * Delivery driver submits that they are coming to pick up this order.
+     * Uses a row lock so once one driver claims an order, no other driver can claim it.
+     *
+     * @throws \DomainException
+     */
+    public function claimForDelivery(Order $order, User $driver): Order
+    {
+        return DB::transaction(function () use ($order, $driver) {
+            /** @var Order $locked */
+            $locked = Order::query()->whereKey($order->id)->lockForUpdate()->firstOrFail();
+
+            if (! $locked->isDelivery() || ! $locked->isClearedToShip() || $locked->status !== OrderStatus::Preparing) {
+                throw new \DomainException(__('naqsha.delivery.errors.not_available'));
+            }
+
+            if ($locked->delivery_driver_id !== null) {
+                throw new \DomainException(__('naqsha.delivery.errors.already_claimed'));
+            }
+
+            $locked->forceFill([
+                'delivery_driver_id' => $driver->id,
+                'delivery_claimed_at' => now(),
+                'delivery_approved_at' => null,
+                'delivery_approved_by' => null,
+            ])->save();
+
+            return $locked->refresh();
+        });
+    }
+
+    /**
+     * Release an unapproved delivery claim (by the claiming driver or by an admin).
+     *
+     * @throws \DomainException
+     */
+    public function releaseDeliveryClaim(Order $order): Order
+    {
+        return DB::transaction(function () use ($order) {
+            /** @var Order $locked */
+            $locked = Order::query()->whereKey($order->id)->lockForUpdate()->firstOrFail();
+
+            if ($locked->delivery_approved_at !== null) {
+                throw new \DomainException(__('naqsha.delivery.errors.already_approved'));
+            }
+
+            $locked->forceFill([
+                'delivery_driver_id' => null,
+                'delivery_claimed_at' => null,
+            ])->save();
+
+            return $locked->refresh();
+        });
+    }
+
+    /**
+     * Admin approves handing over the order to the claiming delivery driver.
+     * Moves order status to Delivering ("with delivery guy") and reveals client phone to that driver.
+     *
+     * @throws \DomainException
+     */
+    public function approveDeliveryHandover(Order $order, User $admin): Order
+    {
+        DB::transaction(function () use ($order, $admin) {
+            /** @var Order $locked */
+            $locked = Order::query()->whereKey($order->id)->lockForUpdate()->firstOrFail();
+
+            if ($locked->delivery_driver_id === null) {
+                throw new \DomainException(__('naqsha.delivery.errors.no_driver_assigned'));
+            }
+
+            $locked->forceFill([
+                'delivery_approved_at' => now(),
+                'delivery_approved_by' => $admin->id,
+                'status' => OrderStatus::Delivering,
+            ])->save();
+
+            if (! $locked->stock_committed_at) {
+                $this->inventory->commitSale($locked);
+            }
+        });
+
+        $order->refresh();
+        $this->sendStatusEmail($order);
+
+        $this->analytics->record('order_delivering', [
+            'order_id' => $order->id,
+            'properties' => [
+                'delivery_zone_id' => $order->delivery_zone_id,
+                'delivery_driver_id' => $order->delivery_driver_id,
+            ],
+        ]);
+
+        return $order;
+    }
+
+    /**
+     * Assigned driver reports the delivery outcome after reaching the customer.
+     *
+     * @throws \DomainException
+     */
+    public function recordDeliveryOutcome(Order $order, User $driver, DeliveryOutcome $outcome, ?string $note = null): Order
+    {
+        if (! $order->isDeliveryApprovedForDriver($driver)) {
+            throw new \DomainException(__('naqsha.delivery.errors.not_approved_for_driver'));
+        }
+
+        if ($order->status !== OrderStatus::Delivering) {
+            throw new \DomainException(__('naqsha.delivery.errors.invalid_status_for_outcome'));
+        }
+
+        if ($outcome === DeliveryOutcome::Delivered) {
+            $order->forceFill([
+                'delivery_outcome' => DeliveryOutcome::Delivered,
+                'delivery_issue_note' => null,
+                'delivery_issue_reported_at' => null,
+            ])->save();
+
+            return $this->markCompleted($order, $driver);
+        }
+
+        $order->forceFill([
+            'delivery_outcome' => $outcome,
+            'delivery_issue_note' => filled($note) ? trim($note) : null,
+            'delivery_issue_reported_at' => now(),
+        ])->save();
+
+        $this->analytics->record('delivery_issue_reported', [
+            'order_id' => $order->id,
+            'properties' => [
+                'outcome' => $outcome->value,
+                'driver_id' => $driver->id,
+                'note' => $order->delivery_issue_note,
+            ],
         ]);
 
         return $order->refresh();

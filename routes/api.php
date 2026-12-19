@@ -3,6 +3,8 @@
 use App\Http\Controllers\Api\AnalyticsController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CatalogController;
+use App\Http\Controllers\Api\DeliveryAuthController;
+use App\Http\Controllers\Api\DeliveryOrderController;
 use App\Http\Controllers\Api\OrderController;
 use App\Models\Product;
 use Illuminate\Support\Facades\Route;
@@ -47,4 +49,20 @@ Route::prefix('v1')->group(function () {
     });
 
     Route::post('events', [AnalyticsController::class, 'store'])->middleware('throttle:120,1');
+
+    // Delivery driver mobile app API
+    Route::prefix('delivery')->group(function () {
+        Route::post('login', [DeliveryAuthController::class, 'login'])->middleware('throttle:20,1');
+        Route::post('logout', [DeliveryAuthController::class, 'logout']);
+        Route::get('me', [DeliveryAuthController::class, 'me']);
+        Route::post('device-token', [DeliveryAuthController::class, 'updateDeviceToken']);
+
+        Route::get('notifications', [DeliveryOrderController::class, 'notifications']);
+        Route::get('orders/available', [DeliveryOrderController::class, 'available']);
+        Route::get('orders/mine', [DeliveryOrderController::class, 'mine']);
+        Route::get('orders/{order}', [DeliveryOrderController::class, 'show']);
+        Route::post('orders/{order}/claim', [DeliveryOrderController::class, 'claim']);
+        Route::delete('orders/{order}/claim', [DeliveryOrderController::class, 'unclaim']);
+        Route::post('orders/{order}/outcome', [DeliveryOrderController::class, 'outcome']);
+    });
 });

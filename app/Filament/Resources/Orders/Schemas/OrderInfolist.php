@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Orders\Schemas;
 
+use App\Enums\DeliveryOutcome;
 use App\Enums\FulfillmentType;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
@@ -125,6 +126,42 @@ class OrderInfolist
                             ->label('إشعار الدفع / الوصل')
                             ->visible(fn (Order $record) => ! empty($record->payment_receipt))
                             ->url(fn (Order $record) => $record->payment_receipt ? asset('storage/'.$record->payment_receipt) : null, shouldOpenInNewTab: true)
+                            ->columnSpanFull(),
+                    ]),
+
+                Section::make(__('naqsha.delivery.section'))
+                    ->columnSpanFull()
+                    ->visible(fn (Order $record) => $record->isDelivery())
+                    ->schema([
+                        Grid::make(4)->schema([
+                            TextEntry::make('storeLocation.name_ar')
+                                ->label(__('naqsha.delivery.pickup_location'))
+                                ->placeholder('—'),
+                            TextEntry::make('deliveryDriver.name')
+                                ->label(__('naqsha.delivery.driver'))
+                                ->placeholder('—'),
+                            TextEntry::make('expected_distance')
+                                ->label(__('naqsha.delivery.expected_distance'))
+                                ->state(fn (Order $record) => ($km = $record->expectedDeliveryDistanceKm()) !== null ? $km.' km' : '—'),
+                            TextEntry::make('delivery_outcome')
+                                ->label(__('naqsha.delivery.outcome'))
+                                ->badge()
+                                ->formatStateUsing(fn (?DeliveryOutcome $state) => $state?->label())
+                                ->color(fn (?DeliveryOutcome $state) => $state?->color() ?? 'gray')
+                                ->placeholder('—'),
+                            TextEntry::make('delivery_claimed_at')
+                                ->label(__('naqsha.delivery.claimed_at'))
+                                ->dateTime()
+                                ->placeholder('—'),
+                            TextEntry::make('delivery_approved_at')
+                                ->label(__('naqsha.delivery.approved_at'))
+                                ->dateTime()
+                                ->placeholder('—'),
+                        ]),
+                        TextEntry::make('delivery_issue_note')
+                            ->label(__('naqsha.delivery.issue_note'))
+                            ->color('danger')
+                            ->visible(fn (Order $record) => filled($record->delivery_issue_note))
                             ->columnSpanFull(),
                     ]),
 

@@ -11,7 +11,9 @@ final class Roles
 
     public const PACKER = 'packer';
 
-    public const ALL = [self::ADMIN, self::ORDER_MANAGER, self::PACKER];
+    public const DELIVERY_DRIVER = 'delivery_driver';
+
+    public const ALL = [self::ADMIN, self::ORDER_MANAGER, self::PACKER, self::DELIVERY_DRIVER];
 
     public static function label(string $role): string
     {

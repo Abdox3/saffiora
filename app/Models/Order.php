@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\DeliveryOutcome;
 use App\Enums\FulfillmentType;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
@@ -32,6 +33,10 @@ class Order extends Model
             'reservation_expires_at' => 'datetime',
             'stock_committed_at' => 'datetime',
             'cancelled_at' => 'datetime',
+            'delivery_claimed_at' => 'datetime',
+            'delivery_approved_at' => 'datetime',
+            'delivery_outcome' => DeliveryOutcome::class,
+            'delivery_issue_reported_at' => 'datetime',
             'subtotal' => 'decimal:2',
             'discount_total' => 'decimal:2',
             'delivery_fee' => 'decimal:2',
@@ -89,6 +94,65 @@ class Order extends Model
     public function deliveryZone(): BelongsTo
     {
         return $this->belongsTo(DeliveryZone::class);
+    }
+
+    public function storeLocation(): BelongsTo
+    {
+        return $this->belongsTo(StoreLocation::class);
+    }
+
+    public function deliveryDriver(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'delivery_driver_id');
+    }
+
+    public function deliveryApprover(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'delivery_approved_by');
+    }
+
+    public function isAvailableForDeliveryClaim(): bool
+    {
+        return $this->isDelivery()
+            && $this->isClearedToShip()
+            && $this->status === OrderStatus::Preparing
+            && $this->delivery_driver_id === null;
+    }
+
+    public function isDeliveryClaimedPendingApproval(): bool
+    {
+        return $this->delivery_driver_id !== null
+            && $this->delivery_approved_at === null
+            && $this->status === OrderStatus::Preparing;
+    }
+
+    public function isDeliveryApprovedForDriver(?User $driver = null): bool
+    {
+        if ($this->delivery_approved_at === null || $this->delivery_driver_id === null) {
+            return false;
+        }
+
+        if ($driver !== null) {
+            return (int) $this->delivery_driver_id === (int) $driver->id;
+        }
+
+        return true;
+    }
+
+    public function hasDeliveryIssue(): bool
+    {
+        return $this->delivery_outcome !== null && $this->delivery_outcome->isIssue();
+    }
+
+    public function expectedDeliveryDistanceKm(): ?float
+    {
+        $pickup = $this->relationLoaded('storeLocation')
+            ? $this->storeLocation
+            : $this->storeLocation()->first();
+
+        $pickup ??= StoreLocation::nearestTo($this->latitude, $this->longitude);
+
+        return $pickup?->expectedDistanceKmTo($this->latitude, $this->longitude);
     }
 
     public function stockMovements(): HasMany

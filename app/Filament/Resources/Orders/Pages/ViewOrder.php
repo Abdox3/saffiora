@@ -15,6 +15,8 @@ class ViewOrder extends ViewRecord
         return [
             OrdersTable::approvePaymentAction(),
             OrdersTable::rejectPaymentAction(),
+            OrdersTable::approveDeliveryHandoverAction(),
+            OrdersTable::releaseDeliveryClaimAction(),
             OrdersTable::markDeliveringAction(),
             OrdersTable::markCompletedAction(),
             OrdersTable::changeStatusAction(),

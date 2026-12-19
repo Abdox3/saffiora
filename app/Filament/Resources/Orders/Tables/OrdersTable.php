@@ -28,7 +28,7 @@ class OrdersTable
     public static function configure(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $query) => $query->with('items'))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['items', 'deliveryDriver']))
             ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('order_number')
@@ -53,6 +53,29 @@ class OrdersTable
                     ->badge()
                     ->formatStateUsing(fn (OrderStatus $state) => $state->label())
                     ->color(fn (OrderStatus $state) => $state->color()),
+                TextColumn::make('deliveryDriver.name')
+                    ->label(__('naqsha.delivery.driver'))
+                    ->description(function (Order $record): ?string {
+                        if ($record->hasDeliveryIssue()) {
+                            return '⚠️ '.$record->delivery_outcome->label();
+                        }
+                        if ($record->isDeliveryClaimedPendingApproval()) {
+                            return __('naqsha.delivery.awaiting_handover');
+                        }
+                        if ($record->delivery_approved_at !== null) {
+                            return __('naqsha.delivery.with_driver');
+                        }
+
+                        return null;
+                    })
+                    ->badge(fn (Order $record): bool => $record->isDeliveryClaimedPendingApproval() || $record->hasDeliveryIssue())
+                    ->color(fn (Order $record): string => match (true) {
+                        $record->hasDeliveryIssue() => 'danger',
+                        $record->isDeliveryClaimedPendingApproval() => 'warning',
+                        default => 'gray',
+                    })
+                    ->placeholder('—')
+                    ->toggleable(),
                 TextColumn::make('payment_method')
                     ->label(__('naqsha.checkout.payment'))
                     ->formatStateUsing(fn (PaymentMethod $state) => $state->label()),
@@ -106,12 +129,23 @@ class OrdersTable
                     ->query(fn (Builder $query) => $query
                         ->where('payment_status', PaymentStatus::Pending)
                         ->where('payment_method', PaymentMethod::ShamCash)),
+                Filter::make('awaiting_handover')
+                    ->label(__('naqsha.delivery.filter_awaiting_handover'))
+                    ->query(fn (Builder $query) => $query
+                        ->whereNotNull('delivery_driver_id')
+                        ->whereNull('delivery_approved_at')
+                        ->where('status', OrderStatus::Preparing)),
+                Filter::make('delivery_issues')
+                    ->label(__('naqsha.delivery.filter_delivery_issues'))
+                    ->query(fn (Builder $query) => $query->whereNotNull('delivery_issue_reported_at')),
             ])
             ->recordActions([
                 ActionGroup::make([
                     ViewAction::make(),
                     self::approvePaymentAction(),
                     self::rejectPaymentAction(),
+                    self::approveDeliveryHandoverAction(),
+                    self::releaseDeliveryClaimAction(),
                     self::markDeliveringAction(),
                     self::markCompletedAction(),
                     self::changeStatusAction(),
@@ -178,6 +212,49 @@ class OrdersTable
 
                 Notification::make()
                     ->title(__('naqsha.admin.orders.reject_payment_success'))
+                    ->success()
+                    ->send();
+            });
+    }
+
+    public static function approveDeliveryHandoverAction(): Action
+    {
+        return Action::make('approveDeliveryHandover')
+            ->label(__('naqsha.delivery.approve_handover'))
+            ->icon('heroicon-o-hand-thumb-up')
+            ->color('success')
+            ->visible(fn (Order $record) => $record->isDeliveryClaimedPendingApproval()
+                && (auth()->user()?->hasAnyRole([Roles::ADMIN, Roles::ORDER_MANAGER]) ?? false))
+            ->modalHeading(__('naqsha.delivery.confirm_approve_handover'))
+            ->modalDescription(fn (Order $record) => __('naqsha.delivery.confirm_approve_handover_desc', [
+                'driver' => $record->deliveryDriver?->name ?? '—',
+            ]))
+            ->requiresConfirmation()
+            ->action(function (Order $record) {
+                app(OrderWorkflowService::class)->approveDeliveryHandover($record, auth()->user());
+
+                Notification::make()
+                    ->title(__('naqsha.delivery.handover_approved_success'))
+                    ->success()
+                    ->send();
+            });
+    }
+
+    public static function releaseDeliveryClaimAction(): Action
+    {
+        return Action::make('releaseDeliveryClaim')
+            ->label(__('naqsha.delivery.release_claim'))
+            ->icon('heroicon-o-arrow-uturn-left')
+            ->color('warning')
+            ->visible(fn (Order $record) => $record->isDeliveryClaimedPendingApproval()
+                && (auth()->user()?->hasAnyRole([Roles::ADMIN, Roles::ORDER_MANAGER]) ?? false))
+            ->modalHeading(__('naqsha.delivery.confirm_release_claim'))
+            ->requiresConfirmation()
+            ->action(function (Order $record) {
+                app(OrderWorkflowService::class)->releaseDeliveryClaim($record);
+
+                Notification::make()
+                    ->title(__('naqsha.delivery.release_claim_success'))
                     ->success()
                     ->send();
             });

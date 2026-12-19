@@ -10,6 +10,7 @@ use App\Mail\OrderStatusChangedMail;
 use App\Models\DeliveryZone;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\StoreLocation;
 use App\Services\Analytics\AnalyticsRecorder;
 use App\Services\Inventory\InventoryService;
 use Illuminate\Support\Collection;
@@ -38,6 +39,9 @@ class OrderPlacementService
         $isPickup = $fulfillmentType === FulfillmentType::Pickup;
 
         $zone = (! $isPickup && ! empty($details['delivery_zone_id'])) ? DeliveryZone::find($details['delivery_zone_id']) : null;
+        $latitude = isset($details['latitude']) && is_numeric($details['latitude']) ? (float) $details['latitude'] : null;
+        $longitude = isset($details['longitude']) && is_numeric($details['longitude']) ? (float) $details['longitude'] : null;
+        $storeLocation = StoreLocation::nearestTo($latitude, $longitude);
 
         $subtotal = round($lines->sum(fn (CartLine $l) => $l->subtotal()), 2);
         $discount = round($lines->sum(fn (CartLine $l) => $l->discount()), 2);
@@ -45,7 +49,7 @@ class OrderPlacementService
 
         $paymentMethod = PaymentMethod::from($details['payment_method']);
 
-        $order = DB::transaction(function () use ($lines, $details, $fulfillmentType, $zone, $subtotal, $discount, $deliveryFee, $paymentMethod) {
+        $order = DB::transaction(function () use ($lines, $details, $fulfillmentType, $zone, $storeLocation, $subtotal, $discount, $deliveryFee, $paymentMethod) {
             $order = Order::create([
                 'order_number' => $this->uniqueOrderNumber(),
                 'customer_name' => $details['customer_name'],
@@ -53,6 +57,7 @@ class OrderPlacementService
                 'customer_alt_phone' => $details['customer_alt_phone'] ?? null,
                 'fulfillment_type' => $fulfillmentType,
                 'delivery_zone_id' => $zone?->id,
+                'store_location_id' => $storeLocation?->id,
                 'address_line' => $details['address_line'] ?? null,
                 'latitude' => $details['latitude'] ?? null,
                 'longitude' => $details['longitude'] ?? null,
