@@ -617,6 +617,7 @@ return [
 
     'reviews' => [
         'title' => 'تقييمات وآراء العملاء',
+        'deleted_account' => 'حساب محذوف',
         'add_review' => 'أضف تقييمك للمنتج',
         'rating' => 'التقييم',
         'stars' => 'النجوم',

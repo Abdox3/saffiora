@@ -20,12 +20,12 @@ class AccountDeletionApiTest extends TestCase
 
     private const PASSWORD = 'test-password-1';
 
-    public function test_customer_deletes_account_cart_and_reviews_but_orders_are_kept(): void
+    public function test_customer_deletes_account_and_cart_but_orders_and_unnamed_reviews_are_kept(): void
     {
         $customer = $this->customer();
         $customer->cart()->create(['items_payload' => [['product_id' => 1, 'quantity' => 1]]]);
         $order = Order::factory()->create(['user_id' => $customer->id]);
-        $this->reviewFor($order, $customer);
+        $review = $this->reviewFor($order, $customer);
 
         $other = User::factory()->create();
         $otherReview = $this->reviewFor(Order::factory()->create(['user_id' => $other->id]), $other);
@@ -37,7 +37,15 @@ class AccountDeletionApiTest extends TestCase
         $this->assertModelMissing($customer);
         $this->assertDatabaseMissing('user_carts', ['user_id' => $customer->id]);
         $this->assertDatabaseHas('orders', ['id' => $order->id, 'user_id' => null]);
-        $this->assertSame([$otherReview->id], Review::pluck('id')->all());
+        $this->assertDatabaseHas('reviews', ['id' => $review->id, 'user_id' => null, 'customer_name' => '', 'customer_email' => null]);
+        $this->assertSame($review->comment, $review->fresh()->comment);
+        $this->assertSame('حساب محذوف', $review->fresh()->customer_name);
+        $this->assertSame($otherReview->customer_name, $otherReview->fresh()->customer_name);
+
+        $this->getJson("/api/v1/products/{$review->product_id}/reviews", ['X-Naqsha-Locale' => 'en'])
+            ->assertOk()
+            ->assertJsonPath('reviews.0.customer_name', 'Deleted account')
+            ->assertDontSee($customer->name);
         $this->assertModelExists($other);
 
         $this->withToken(self::TOKEN)->getJson('/api/v1/cart')->assertUnauthorized();
@@ -88,7 +96,9 @@ class AccountDeletionApiTest extends TestCase
             'product_id' => Product::factory()->create()->id,
             'user_id' => $user->id,
             'customer_name' => $user->name,
+            'customer_email' => $user->email,
             'rating' => 5,
+            'comment' => 'A lasting scent.',
         ]);
     }
 }

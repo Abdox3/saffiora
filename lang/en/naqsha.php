@@ -617,6 +617,7 @@ return [
 
     'reviews' => [
         'title' => 'Customer Reviews',
+        'deleted_account' => 'Deleted account',
         'add_review' => 'Write a Review',
         'rating' => 'Rating',
         'stars' => 'Stars',

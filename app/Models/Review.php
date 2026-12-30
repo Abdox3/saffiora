@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -19,6 +20,12 @@ class Review extends Model
             'rating' => 'integer',
             'is_approved' => 'boolean',
         ];
+    }
+
+    /** A blank name marks a review whose author deleted their account. */
+    protected function customerName(): Attribute
+    {
+        return Attribute::get(fn (?string $value): string => filled($value) ? $value : __('naqsha.reviews.deleted_account'));
     }
 
     public function product(): BelongsTo

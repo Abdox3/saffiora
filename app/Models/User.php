@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Traits\HasRoles;
 
 #[Fillable(['name', 'email', 'password', 'locale', 'is_active'])]
@@ -21,6 +22,20 @@ class User extends Authenticatable implements FilamentUser
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasRoles, Notifiable;
+
+    /**
+     * Reviews outlive the account but not the customer's name, whether the customer deletes
+     * it in the app or staff do it from the admin panel. The cart cascades in the database;
+     * orders are kept with no owner.
+     */
+    protected static function booted(): void
+    {
+        static::deleting(function (User $user): void {
+            Review::where('user_id', $user->id)->update(['customer_name' => '', 'customer_email' => null]);
+            DB::table('sessions')->where('user_id', $user->id)->delete();
+            DB::table('password_reset_tokens')->where('email', $user->email)->delete();
+        });
+    }
 
     /**
      * Get the attributes that should be cast.

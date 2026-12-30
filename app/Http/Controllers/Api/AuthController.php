@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\Review;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -138,11 +137,9 @@ class AuthController extends Controller
             return response()->json(['message' => __('naqsha.auth.staff_account_not_deletable')], 403);
         }
 
+        // The user model takes the name off the reviews and ends the account's sessions.
         DB::transaction(function () use ($user): void {
-            Review::where('user_id', $user->id)->delete();
             $user->cart()->delete();
-            DB::table('sessions')->where('user_id', $user->id)->delete();
-            DB::table('password_reset_tokens')->where('email', $user->email)->delete();
             $user->delete();
         });
 
