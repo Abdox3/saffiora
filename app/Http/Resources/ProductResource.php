@@ -23,8 +23,6 @@ class ProductResource extends JsonResource
             'long_description' => $this->sanitizedLongDescription() ?: null,
             'price' => (float) $this->price,
             'brand' => $this->brand,
-            'gender' => $this->gender?->value,
-            'gender_label' => $this->gender?->label(),
             'concentration' => $this->concentration?->value,
             'concentration_label' => $this->concentration?->label(),
             'notes' => [

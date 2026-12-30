@@ -166,14 +166,11 @@ class ProductForm
                     ->columnSpanFull()
                     ->visible(fn ($get) => $get('type') === ProductType::Regular->value)
                     ->schema([
-                        Grid::make(3)->schema([
+                        Grid::make(2)->schema([
                             TextInput::make('brand')
                                 ->label(__('naqsha.fragrance.brand'))
                                 ->maxLength(120)
                                 ->datalist(fn () => Product::query()->whereNotNull('brand')->distinct()->orderBy('brand')->pluck('brand')->all()),
-                            Select::make('gender')
-                                ->label(__('naqsha.fragrance.gender_label'))
-                                ->options(FragranceGender::options()),
                             Select::make('concentration')
                                 ->label(__('naqsha.fragrance.concentration_label'))
                                 ->options(FragranceConcentration::options()),

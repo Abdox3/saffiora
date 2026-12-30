@@ -17,6 +17,27 @@ use Illuminate\Http\Request;
 
 class OrderController extends Controller
 {
+    /** List the authenticated customer's own orders, newest first. */
+    public function index(Request $request): JsonResponse
+    {
+        $bearer = $request->bearerToken();
+        $user = $bearer
+            ? User::where('remember_token', hash('sha256', $bearer))->first()
+            : null;
+
+        if (! $user) {
+            return response()->json(['message' => 'Unauthenticated'], 401);
+        }
+
+        $orders = Order::query()
+            ->where('user_id', $user->id)
+            ->with(['canItems.hospitalityItems', 'deliveryZone'])
+            ->latest()
+            ->get();
+
+        return OrderResource::collection($orders)->response();
+    }
+
     public function store(
         PlaceOrderRequest $request,
         LineAssembler $assembler,

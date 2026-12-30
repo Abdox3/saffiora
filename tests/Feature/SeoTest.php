@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Enums\FragranceGender;
 use App\Models\AppSetting;
 use App\Models\Category;
 use App\Models\Order;
@@ -22,7 +21,6 @@ class SeoTest extends TestCase
 
         $product = Product::factory()->regular()->withStock(5)->create([
             'slug' => 'royal-amber',
-            'gender' => FragranceGender::Women,
             'is_active' => true,
         ]);
         $inactiveProduct = Product::factory()->regular()->create([
@@ -41,7 +39,6 @@ class SeoTest extends TestCase
             ->assertSee('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"', false)
             ->assertSee(route('storefront.home'), false)
             ->assertSee(route('storefront.home', ['category' => $category->slug]), false)
-            ->assertSee(route('storefront.home', ['for' => 'women']), false)
             ->assertSee(route('storefront.product', ['slug' => $product->slug]), false)
             ->assertDontSee($inactiveCategory->slug)
             ->assertDontSee($inactiveProduct->slug)

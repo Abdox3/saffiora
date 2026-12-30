@@ -256,21 +256,6 @@
                         {{ $this->cansEnabled ? __('naqsha.catalog.regular_products_subtitle') : __('naqsha.store.collection_subtitle') }}
                     </p>
                 </div>
-
-                @if ($this->genderFilters !== [])
-                    <nav aria-label="{{ __('naqsha.fragrance.gender_label') }}" class="flex flex-wrap gap-2">
-                        <button type="button" wire:click="filterGender(null)" aria-pressed="{{ $gender === null ? 'true' : 'false' }}"
-                                class="rounded-full px-4 py-1.5 text-xs font-bold border transition {{ $gender === null ? 'border-stone-900 bg-stone-900 text-amber-300' : 'border-stone-200 bg-white text-stone-700 hover:border-amber-400' }}">
-                            {{ __('naqsha.fragrance.filters.all') }}
-                        </button>
-                        @foreach ($this->genderFilters as $option)
-                            <button type="button" wire:click="filterGender('{{ $option->value }}')" aria-pressed="{{ $gender === $option->value ? 'true' : 'false' }}"
-                                    class="rounded-full px-4 py-1.5 text-xs font-bold border transition {{ $gender === $option->value ? 'border-stone-900 bg-stone-900 text-amber-300' : 'border-stone-200 bg-white text-stone-700 hover:border-amber-400' }}">
-                                {{ $option->label() }}
-                            </button>
-                        @endforeach
-                    </nav>
-                @endif
             </div>
 
             @if ($this->regularProducts->isEmpty())

@@ -26,6 +26,9 @@ Route::prefix('v1')->group(function () {
     Route::get('cart', [AuthController::class, 'getCart']);
     Route::post('cart/sync', [AuthController::class, 'saveCart']);
 
+    // Authenticated customer orders list
+    Route::get('orders', [OrderController::class, 'index']);
+
     // No payment gateway gates checkout, so order creation is throttled.
     Route::post('orders', [OrderController::class, 'store'])->middleware('throttle:10,60');
     // Each of these is gated on the order's phone number, so they are throttled against guessing.

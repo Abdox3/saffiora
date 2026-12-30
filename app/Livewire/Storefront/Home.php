@@ -2,7 +2,6 @@
 
 namespace App\Livewire\Storefront;
 
-use App\Enums\FragranceGender;
 use App\Models\AppSetting;
 use App\Models\Category;
 use App\Models\Product;
@@ -23,9 +22,6 @@ class Home extends Component
 {
     #[Url(as: 'category')]
     public ?string $selectedCategory = null;
-
-    #[Url(as: 'for')]
-    public ?string $gender = null;
 
     public ?int $justAddedId = null;
 
@@ -89,31 +85,6 @@ class Home extends Component
 
         $this->dispatch('cart-updated', count: $cart->count());
         $this->dispatch('naqsha-toast', message: __('naqsha.builder.added_to_cart').' — '.$product->name);
-    }
-
-    public function filterGender(?string $gender): void
-    {
-        $this->gender = FragranceGender::tryFrom((string) $gender)?->value;
-    }
-
-    /**
-     * Only filters that lead somewhere: unisex fragrances count towards both the women's
-     * and the men's filter, so either shows as soon as there is something to show.
-     *
-     * @return list<FragranceGender>
-     */
-    #[Computed]
-    public function genderFilters(): array
-    {
-        $stocked = Product::query()->regular()->active()->whereNotNull('gender')->distinct()->pluck('gender')
-            ->map(fn ($gender) => $gender instanceof FragranceGender ? $gender : FragranceGender::tryFrom((string) $gender))
-            ->filter()
-            ->all();
-
-        return array_values(array_filter(FragranceGender::cases(), fn (FragranceGender $gender) => match ($gender) {
-            FragranceGender::Unisex => in_array(FragranceGender::Unisex, $stocked, true),
-            default => in_array($gender, $stocked, true) || in_array(FragranceGender::Unisex, $stocked, true),
-        }));
     }
 
     #[Computed]
@@ -187,10 +158,6 @@ class Home extends Component
             $query->inCategory($this->selectedCategory);
         }
 
-        if ($gender = FragranceGender::tryFrom((string) $this->gender)) {
-            $query->forGender($gender);
-        }
-
         return $query->get();
     }
 
@@ -232,7 +199,6 @@ class Home extends Component
     {
         $canonicalParams = array_filter([
             'category' => $this->selectedCategory,
-            'for' => $this->gender,
         ]);
 
         return view('livewire.storefront.home', [

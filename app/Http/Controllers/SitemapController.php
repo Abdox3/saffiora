@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\FragranceGender;
 use App\Models\AppSetting;
 use App\Models\Category;
 use App\Models\Product;
@@ -37,32 +36,6 @@ class SitemapController extends Controller
                 'changefreq' => 'weekly',
                 'priority' => '0.8',
             ];
-        }
-
-        $stockedGenders = Product::query()
-            ->regular()
-            ->active()
-            ->whereNotNull('gender')
-            ->distinct()
-            ->pluck('gender')
-            ->map(fn ($g) => $g instanceof FragranceGender ? $g : FragranceGender::tryFrom((string) $g))
-            ->filter()
-            ->all();
-
-        foreach (FragranceGender::cases() as $gender) {
-            $hasMatch = match ($gender) {
-                FragranceGender::Unisex => in_array(FragranceGender::Unisex, $stockedGenders, true),
-                default => in_array($gender, $stockedGenders, true) || in_array(FragranceGender::Unisex, $stockedGenders, true),
-            };
-
-            if ($hasMatch) {
-                $entries[] = [
-                    'loc' => route('storefront.home', ['for' => $gender->value]),
-                    'lastmod' => $latestProductUpdate ? Carbon::parse($latestProductUpdate)->toAtomString() : null,
-                    'changefreq' => 'weekly',
-                    'priority' => '0.8',
-                ];
-            }
         }
 
         $products = Product::query()

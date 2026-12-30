@@ -37,9 +37,9 @@
                     <p class="text-xs font-bold uppercase tracking-[0.2em] text-amber-700">{{ $product->brand }}</p>
                 @endif
                 <h1 class="text-2xl sm:text-4xl font-extrabold text-stone-950 tracking-tight">{{ $product->name }}</h1>
-                @if ($product->concentration || $product->gender)
+                @if ($product->concentration)
                     <p class="text-sm text-stone-500">
-                        {{ collect([$product->concentration?->label(), $product->gender?->label()])->filter()->join(' · ') }}
+                        {{ $product->concentration->label() }}
                     </p>
                 @endif
 

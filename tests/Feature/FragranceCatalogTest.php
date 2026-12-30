@@ -3,10 +3,10 @@
 namespace Tests\Feature;
 
 use App\Enums\FragranceConcentration;
-use App\Enums\FragranceGender;
 use App\Enums\ProductType;
 use App\Livewire\Storefront\Home;
 use App\Livewire\Storefront\ProductPage;
+use App\Models\Category;
 use App\Models\Product;
 use Database\Seeders\FragranceCatalogSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -17,20 +17,21 @@ class FragranceCatalogTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_the_womens_filter_shows_womens_and_unisex_fragrances(): void
+    public function test_category_filter_shows_only_matching_products(): void
     {
-        $women = Product::factory()->regular()->withStock(5)->create(['name_ar' => 'ورد', 'gender' => FragranceGender::Women]);
-        $unisex = Product::factory()->regular()->withStock(5)->create(['name_ar' => 'عنبر', 'gender' => FragranceGender::Unisex]);
-        $men = Product::factory()->regular()->withStock(5)->create(['name_ar' => 'جلد', 'gender' => FragranceGender::Men]);
+        $womenCat = Category::factory()->create(['slug' => 'women-scents', 'is_active' => true]);
+        $menCat = Category::factory()->create(['slug' => 'men-scents', 'is_active' => true]);
+
+        $women = Product::factory()->regular()->withStock(5)->create(['name_ar' => 'ورد']);
+        $men = Product::factory()->regular()->withStock(5)->create(['name_ar' => 'جلد']);
+        $women->categories()->attach($womenCat);
+        $men->categories()->attach($menCat);
 
         Livewire::test(Home::class)
-            ->call('filterGender', 'women')
-            ->assertSet('gender', 'women')
+            ->set('selectedCategory', 'women-scents')
             ->assertSee($women->name)
-            ->assertSee($unisex->name)
             ->assertDontSee($men->name)
-            ->call('filterGender', 'not-a-gender')
-            ->assertSet('gender', null)
+            ->set('selectedCategory', null)
             ->assertSee($men->name);
     }
 
@@ -66,7 +67,6 @@ class FragranceCatalogTest extends TestCase
 
         $this->assertNotEmpty($products);
         $products->each(function (Product $product) {
-            $this->assertNotNull($product->gender);
             $this->assertNotNull($product->concentration);
             $this->assertGreaterThan(0, (float) $product->price);
             $this->assertTrue($product->hasNotes());
