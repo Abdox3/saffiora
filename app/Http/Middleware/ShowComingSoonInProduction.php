@@ -37,6 +37,8 @@ class ShowComingSoonInProduction
             'storage',
             'analytics',
             'coming-soon',
+            'privacy',
+            'delete-account',
         ] as $allowed) {
             if ($path === $allowed || str_starts_with($path, $allowed.'/')) {
                 return true;

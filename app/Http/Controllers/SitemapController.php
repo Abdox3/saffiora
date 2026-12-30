@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\AppSetting;
 use App\Models\Category;
 use App\Models\Product;
+use App\Support\LegalDetails;
 use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 
@@ -72,6 +73,16 @@ class SitemapController extends Controller
                     'priority' => '0.8',
                     'image' => $can->primaryImageUrl('medium'),
                     'image_title' => $can->name_ar ?: $can->name_en,
+                ];
+            }
+        }
+
+        if (LegalDetails::isComplete()) {
+            foreach (['legal.privacy', 'legal.delete-account'] as $page) {
+                $entries[] = [
+                    'loc' => route($page),
+                    'changefreq' => 'yearly',
+                    'priority' => '0.3',
                 ];
             }
         }

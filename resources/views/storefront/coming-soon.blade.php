@@ -164,6 +164,9 @@
         {{-- Minimal Footer --}}
         <footer class="flex flex-col items-center justify-between gap-2 border-t border-white/[0.07] pt-6 text-[11px] text-stone-500 sm:flex-row">
             <span>© {{ date('Y') }} {{ $brand }} — {{ __('naqsha.store.rights') }}</span>
+            @if (\App\Support\LegalDetails::isComplete())
+                <a href="{{ route('legal.privacy') }}" class="text-stone-300 underline underline-offset-4 transition hover:text-amber-200">{{ __('legal.privacy.title') }}</a>
+            @endif
             <span class="tracking-widest text-stone-400/80 uppercase">SAFFIORA.COM</span>
         </footer>
     </div>

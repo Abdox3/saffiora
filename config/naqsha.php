@@ -94,6 +94,30 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Legal Pages
+    |--------------------------------------------------------------------------
+    |
+    | Facts printed on the public privacy policy and account deletion pages.
+    | Both pages return 404 outside local development until every value here is
+    | set, so an unfinished policy can never be published by accident.
+    |
+    */
+
+    'legal' => [
+        'owner_ar' => 'عبد القادر شراباتي',
+        'owner_en' => 'Abdulkader Sharabati',
+        'address_ar' => 'حلب، سوريا',
+        'address_en' => 'Aleppo, Syria',
+        'contact_email' => 'info@saffiora.com',
+        'order_retention_years' => 5,
+        'usage_retention_months' => 12,
+        'reply_days' => 30,
+        'minimum_age' => 13,
+        'updated_on' => '2026-12-30', // YYYY-MM-DD
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Coming Soon Gate
     |--------------------------------------------------------------------------
     |

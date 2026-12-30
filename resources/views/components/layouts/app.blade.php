@@ -207,6 +207,12 @@
         <div class="border-t border-stone-800/60 py-6 text-center text-xs text-stone-500">
             <div class="mx-auto max-w-7xl px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
                 <p>© {{ date('Y') }} {{ Locale::brand() }}. {{ __('naqsha.store.rights') }}</p>
+                @if (\App\Support\LegalDetails::isComplete())
+                    <div class="flex items-center gap-4">
+                        <a href="{{ route('legal.privacy') }}" class="hover:text-amber-400 transition">{{ __('legal.privacy.title') }}</a>
+                        <a href="{{ route('legal.delete-account') }}" class="hover:text-amber-400 transition">{{ __('legal.delete_account.title') }}</a>
+                    </div>
+                @endif
                 <a href="https://sharabati.dev"
                    target="_blank"
                    rel="noopener"

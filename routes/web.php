@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\LegalPageController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\WebAnalyticsController;
 use App\Livewire\Storefront\CanFiller;
@@ -35,6 +36,14 @@ Route::get('/media/{path}', function (string $path) {
 
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 Route::view('/coming-soon', 'storefront.coming-soon')->name('storefront.coming-soon');
+
+// Linked from the app stores, so the language can be fixed in the URL.
+Route::get('/privacy/{locale?}', [LegalPageController::class, 'privacy'])
+    ->whereIn('locale', ['ar', 'en'])
+    ->name('legal.privacy');
+Route::get('/delete-account/{locale?}', [LegalPageController::class, 'deleteAccount'])
+    ->whereIn('locale', ['ar', 'en'])
+    ->name('legal.delete-account');
 
 Route::get('/', Home::class)->name('storefront.home');
 Route::get('/cans/{slug}', CanPage::class)->name('storefront.can');
