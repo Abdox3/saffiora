@@ -23,6 +23,8 @@ Route::prefix('v1')->group(function () {
     // Customer auth & cart persistence
     Route::post('auth/register', [AuthController::class, 'register']);
     Route::post('auth/login', [AuthController::class, 'login']);
+    // Password-confirmed, so it is throttled against guessing.
+    Route::delete('auth/account', [AuthController::class, 'destroy'])->middleware('throttle:10,1');
     Route::get('cart', [AuthController::class, 'getCart']);
     Route::post('cart/sync', [AuthController::class, 'saveCart']);
 

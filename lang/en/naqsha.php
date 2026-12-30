@@ -28,6 +28,8 @@ return [
         'logged_in' => 'Logged in successfully',
         'registered' => 'Account created successfully',
         'logged_out' => 'Logged out successfully',
+        'account_deleted' => 'Your account has been deleted.',
+        'staff_account_not_deletable' => 'Staff accounts can only be removed from the admin panel.',
     ],
 
     'common' => [

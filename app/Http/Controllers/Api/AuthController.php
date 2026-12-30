@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Review;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
@@ -107,6 +109,44 @@ class AuthController extends Controller
             'message' => 'Cart saved successfully',
             'cart' => $payload,
         ]);
+    }
+
+    /**
+     * Permanently delete the customer's account, saved cart and reviews.
+     *
+     * Orders stay as business records; the foreign key detaches them from the account.
+     */
+    public function destroy(Request $request): JsonResponse
+    {
+        $user = $this->resolveUser($request);
+        if (! $user) {
+            return response()->json(['message' => 'Unauthenticated'], 401);
+        }
+
+        $validated = $request->validate([
+            'password' => ['required', 'string'],
+        ]);
+
+        if (! Hash::check($validated['password'], $user->password)) {
+            throw ValidationException::withMessages([
+                'password' => [__('auth.password')],
+            ]);
+        }
+
+        // Staff accounts are managed from the admin panel, never from the customer app.
+        if ($user->roles()->exists()) {
+            return response()->json(['message' => __('naqsha.auth.staff_account_not_deletable')], 403);
+        }
+
+        DB::transaction(function () use ($user): void {
+            Review::where('user_id', $user->id)->delete();
+            $user->cart()->delete();
+            DB::table('sessions')->where('user_id', $user->id)->delete();
+            DB::table('password_reset_tokens')->where('email', $user->email)->delete();
+            $user->delete();
+        });
+
+        return response()->json(['message' => __('naqsha.auth.account_deleted')]);
     }
 
     protected function resolveUser(Request $request): ?User

@@ -28,6 +28,8 @@ return [
         'logged_in' => 'تم تسجيل الدخول بنجاح',
         'registered' => 'تم إنشاء الحساب بنجاح',
         'logged_out' => 'تم تسجيل الخروج بنجاح',
+        'account_deleted' => 'تم حذف حسابك.',
+        'staff_account_not_deletable' => 'لا يمكن حذف حسابات الموظفين إلا من لوحة التحكم.',
     ],
 
     'common' => [
