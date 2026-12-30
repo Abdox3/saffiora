@@ -113,6 +113,22 @@ class AdminPanelTest extends TestCase
         $this->actingAs($user)->get('/admin')->assertForbidden();
     }
 
+    public function test_customers_cannot_reach_the_panel(): void
+    {
+        $customer = User::factory()->create(['is_active' => true]);
+
+        foreach (['/admin', '/admin/orders', '/admin/inventory-items', '/admin/delivery-zones'] as $page) {
+            $this->actingAs($customer)->get($page)->assertForbidden();
+        }
+    }
+
+    public function test_every_panel_role_still_reaches_the_panel(): void
+    {
+        foreach ([Roles::ADMIN, Roles::ORDER_MANAGER, Roles::PACKER] as $role) {
+            $this->actingAs($this->staff($role))->get('/admin/orders')->assertOk();
+        }
+    }
+
     public function test_only_admins_manage_staff_accounts(): void
     {
         $this->actingAs($this->staff(Roles::ADMIN));

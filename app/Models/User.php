@@ -51,17 +51,11 @@ class User extends Authenticatable implements FilamentUser
         ];
     }
 
+    /** Customers share this table and have no role, so the panel needs a staff role, not just an account. */
     public function canAccessPanel(Panel $panel): bool
     {
-        if (! $this->is_active) {
-            return false;
-        }
-
-        if ($this->hasRole(Roles::DELIVERY_DRIVER) && ! $this->hasAnyRole([Roles::ADMIN, Roles::ORDER_MANAGER, Roles::PACKER])) {
-            return false;
-        }
-
-        return true;
+        return $this->is_active
+            && $this->hasAnyRole([Roles::ADMIN, Roles::ORDER_MANAGER, Roles::PACKER]);
     }
 
     public function isDeliveryDriver(): bool
