@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\MediaCaptureController;
+use App\Models\AnalyticsEvent;
 use App\Services\Orders\OrderWorkflowService;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schedule;
@@ -9,6 +10,12 @@ use Illuminate\Support\Facades\Schedule;
 Schedule::call(fn (OrderWorkflowService $workflow) => $workflow->releaseExpiredReservations())
     ->hourly()
     ->name('naqsha:release-expired-reservations')
+    ->withoutOverlapping();
+
+// The privacy policy promises that usage data is deleted after a fixed period.
+Schedule::command('model:prune', ['--model' => [AnalyticsEvent::class]])
+    ->daily()
+    ->name('naqsha:prune-usage-data')
     ->withoutOverlapping();
 
 // An abandoned shoot leaves frames in storage; sweep them so a phone that lost signal

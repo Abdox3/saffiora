@@ -10,6 +10,14 @@ php artisan route:cache
 php artisan view:cache
 php artisan event:cache
 
+# The host has no cron, so the scheduler runs beside the web server.
+(
+    while true; do
+        sleep 60
+        php artisan schedule:run --no-interaction || true
+    done
+) &
+
 if [ "$#" -gt 0 ]; then
     exec "$@"
 elif [ -x /start-container.sh ]; then

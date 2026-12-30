@@ -2,12 +2,29 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class AnalyticsEvent extends Model
 {
+    use MassPrunable;
+
     protected $guarded = [];
+
+    /**
+     * Usage data past the period promised in the privacy policy. Both read the same
+     * setting, so the policy and the cleanup cannot drift apart.
+     */
+    public function prunable(): Builder
+    {
+        $months = (int) config('naqsha.legal.usage_retention_months');
+
+        return $months > 0
+            ? static::query()->where('created_at', '<', now()->subMonthsNoOverflow($months))
+            : static::query()->whereRaw('1 = 0');
+    }
 
     protected function casts(): array
     {
