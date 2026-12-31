@@ -45,6 +45,7 @@ Route::prefix('v1')->group(function () {
             'reviews_count' => $product->reviewsCount(),
             'reviews' => $product->approvedReviews()->latest()->get()->map(fn ($r) => [
                 'id' => $r->id,
+                'author_key' => $r->authorKey(),
                 'customer_name' => $r->customer_name,
                 'rating' => $r->rating,
                 'comment' => $r->comment,
